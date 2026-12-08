@@ -1,5 +1,5 @@
 /* App shell caching; network-first for HTML and app code so updates are picked up. */
-const CACHE='mealprep-shell-v2-20261208-8',FILES=['./','./index.html','./styles.css?v=2.5','./data.js?v=2.5','./model.js?v=2.5','./bring.js?v=2.5','./extras.js?v=2.5','./recipe-library.js?v=2.5','./recipe-transfer.js?v=2.5','./app.js?v=2.5','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
+const CACHE='mealprep-shell-v2-20261208-9',FILES=['./','./index.html','./styles.css?v=2.5.1','./data.js?v=2.5.1','./model.js?v=2.5.1','./bring.js?v=2.5.1','./extras.js?v=2.5.1','./recipe-library.js?v=2.5.1','./recipe-transfer.js?v=2.5.1','./app.js?v=2.5.1','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mealprep-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin||!req.url.startsWith(self.registration.scope))return;

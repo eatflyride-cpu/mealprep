@@ -25,42 +25,11 @@ const MealBring=(()=>{
     }
     return null;
   }
-
-  // Static public subsets, based ONLY on built-in recipe data; never upload user choices.
-  const garlic=x=>/knoblauch/i.test(x.name);
-  const staples=x=>/^(?:etwas\s+)?(?:[a-zäöüß-]*öl|salz|pfeffer|paprikapulver|oregano|muskat|kümmel|kreuzkümmel|zimt|curry(?:pulver)?|chili(?:pulver|flocken)?|dill(?: getrocknet)?|thymian|majoran|basilikum|petersilie|gewürze)(?:\s|$)/i.test(x.name);
-  const variants=[
-    ['no-extras',x=>x.qty!==null],
-    ['extras-keep-garlic',x=>x.qty!==null||garlic(x)],
-    ['no-staples',x=>!staples(x)],
-    ['no-extras-staples',x=>x.qty!==null&&!staples(x)],
-    ['no-staples-keep-garlic',x=>!staples(x)&&(x.qty!==null||garlic(x))]
-  ];
-  function candidates(s,mode,id){
-    let entry=exportFor(s,mode,id);
-    if(!entry)return [];
-    const full=M.shoppingItems(s,mode,id);
-    const out=[{...entry,items:full}];
-    for(const [suffix,keep] of variants){
-      const subset=full.filter(keep);
-      if(subset.length&&subset.length<full.length)out.push({...entry,path:entry.path.replace('.html','-'+suffix+'.html'),items:subset});
-    }
-    return out;
-  }
-  function openItems(s,mode,id){
-    const c=M.checklist(s,M.scope(s,mode,id));
-    return M.shoppingItems(s,mode,id).filter(x=>!c.checked[M.itemKey(x)]&&!c.pantry[x.key]);
-  }
-  function exactExport(s,mode,id){
-    const open=openItems(s,mode,id);
-    if(!open.length)return null;
-    return candidates(s,mode,id).find(x=>equal(x.items,open))||null;
-  }
   function link(entry,root){
     const url=new URL(entry.path,root),out=new URL('https://api.getbring.com/rest/bringrecipes/deeplink');
     out.searchParams.set('url',url.href);out.searchParams.set('source','web');
     out.searchParams.set('baseQuantity',entry.base);out.searchParams.set('requestedQuantity',entry.requested);
     return out.href;
   }
-  return {exportFor,recipeExport,link,items,variants,candidates,openItems,exactExport};
+  return {exportFor,recipeExport,link,items};
 })();
