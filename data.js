@@ -5637,21 +5637,21 @@ window.MEAL_DEFAULTS = [
       {
         "id": "3-G",
         "code": "G",
-        "name": "Thunfisch-Kartoffel-Auflauf mit Erbsen",
-        "cat": "Fisch",
+        "name": "Hähnchen-Kartoffel-Auflauf mit Erbsen",
+        "cat": "Mit Hähnchen",
         "portions": 4,
-        "kcal": 585.67,
-        "protein": 67.415,
-        "kh": 51.74,
-        "fat": 10.223999999999998,
-        "cost": 12.7752,
-        "meta": "50 Min.",
+        "kcal": 579.17,
+        "protein": 63.52,
+        "kh": 53.07,
+        "fat": 10.15,
+        "cost": 12.1752,
+        "meta": "55–65 Min. · 190 °C Umluft",
         "ingredients": [
           {
-            "name": "Thunfisch (in Wasser, abgetropft)",
+            "name": "Hähnchenbrustfilet",
             "qty": 600,
             "unit": "g",
-            "cost": 7.2
+            "cost": 6.6
           },
           {
             "name": "Kartoffeln",
@@ -5721,14 +5721,14 @@ window.MEAL_DEFAULTS = [
           }
         ],
         "steps": [
-          "Kartoffeln in dünne Scheiben schneiden und 8–10 Minuten vorkochen. Erbsen nach Packung garen, Thunfisch abtropfen lassen.",
-          "Zwiebeln im Öl anschwitzen. Hüttenkäse mit Milch, Dill und Muskat verrühren oder pürieren.",
-          "Kartoffeln, Erbsen, Thunfisch und Zwiebeln in einer Form mischen. Sauce darübergeben und mit Käse bestreuen.",
-          "Bei 190 °C Umluft 25–30 Minuten backen, bis die Kartoffeln weich sind und der Auflauf vollständig heiß ist."
+          "Backofen auf 190 °C Umluft vorheizen. Kartoffeln in dünne Scheiben schneiden und 8–10 Minuten vorkochen. Erbsen nach Packung garen und abgießen.",
+          "Hähnchenbrust in kleine Würfel schneiden. Im Rapsöl mit den Zwiebeln anbraten. Mit Salz und Pfeffer würzen; das Fleisch vollständig durchgaren.",
+          "Hüttenkäse mit Milch, Dill und Muskat verrühren oder pürieren. Kartoffeln, Erbsen, Hähnchen und Zwiebeln in eine Auflaufform geben, Sauce darübergeben und mit Käse bestreuen.",
+          "Bei 190 °C Umluft 25–30 Minuten backen, bis die Kartoffeln weich sind und der Auflauf in der Mitte mindestens 74 °C erreicht."
         ],
-        "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Fischauflauf rasch abkühlen; nur die Portion für den Folgetag kühlen, Rest einfrieren.",
+        "storage": "Rasch in flachen Boxen abkühlen und spätestens nach 2 Stunden kalt stellen. Bei maximal 4 °C die Portionen für die nächsten 1–2 Tage kühlen, den Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate für die Qualität). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen.",
         "extra": "",
-        "allergens": "",
+        "allergens": "Milch und Milchprodukte.",
         "weekLabel": "Woche P"
       },
       {
@@ -5854,6 +5854,12 @@ window.MEAL_DEFAULTS = [
           "cost": 1.2
         },
         {
+          "name": "Hähnchenbrustfilet",
+          "qty": 600,
+          "unit": "g",
+          "cost": 6.6
+        },
+        {
           "name": "Hüttenkäse light",
           "qty": 760,
           "unit": "g",
@@ -5912,12 +5918,6 @@ window.MEAL_DEFAULTS = [
           "qty": 375,
           "unit": "g",
           "cost": 4.875
-        },
-        {
-          "name": "Thunfisch (in Wasser, abgetropft)",
-          "qty": 600,
-          "unit": "g",
-          "cost": 7.2
         },
         {
           "name": "Wirsing",
