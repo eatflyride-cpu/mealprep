@@ -16,7 +16,8 @@ const MealRecipeTransfer=(function recipeTransfer(M){
   const steps=r.steps.map(x=>text(x,label+"Kochschritt",20000,true));
   const photo=text(r.photo,label+"Foto",1500000);if(photo&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))fail(label+"Foto muss JPEG, PNG oder WebP als Data-URL sein.");
   const tags=r.tags??[];if(!Array.isArray(tags)||tags.length>50)fail(label+'Maximal 50 Tags.');const cleanTags=[...new Map(tags.map(t=>{const v=text(t,label+'Tag',40,true);return [v.toLocaleLowerCase('de-DE'),v]})).values()];
-  return {id,name,tags:cleanTags,cat:text(r.cat,label+"Kategorie",80)||"Sonstiges",portions,kcal:num(r.kcal,label+"Kalorien"),protein:num(r.protein,label+"Protein"),kh:num(r.kh,label+"Kohlenhydrate"),fat:num(r.fat,label+"Fett"),cost:num(r.cost,label+"Gesamtkosten"),ingredients,steps,meta:text(r.meta,label+"Kurzinfo",20000),extra:text(r.extra,label+"Zusätzliche Zutaten",20000),storage:text(r.storage,label+"Lagerung",20000),allergens:text(r.allergens,label+"Allergene",20000),note:text(r.note,label+"Notiz",20000),rating:num(r.rating,label+"Bewertung",0,5)??0,photo,original:false};
+  const mins=k=>{const v=num(r[k],label+k,0,10080);if(v!==null&&!Number.isInteger(v))fail(label+k+' muss ganzzahlig sein.');return v};if(r.timeEstimated!==undefined&&typeof r.timeEstimated!=='boolean')fail(label+'timeEstimated muss true oder false sein.');
+  return {id,name,tags:cleanTags,prepMinutes:mins('prepMinutes'),cookMinutes:mins('cookMinutes'),timeEstimated:r.timeEstimated===true,cat:text(r.cat,label+"Kategorie",80)||"Sonstiges",portions,kcal:num(r.kcal,label+"Kalorien"),protein:num(r.protein,label+"Protein"),kh:num(r.kh,label+"Kohlenhydrate"),fat:num(r.fat,label+"Fett"),cost:num(r.cost,label+"Gesamtkosten"),ingredients,steps,meta:text(r.meta,label+"Kurzinfo",20000),extra:text(r.extra,label+"Zusätzliche Zutaten",20000),storage:text(r.storage,label+"Lagerung",20000),allergens:text(r.allergens,label+"Allergene",20000),note:text(r.note,label+"Notiz",20000),rating:num(r.rating,label+"Bewertung",0,5)??0,photo,original:false};
  };
  const pack=rs=>({format,version,recipes:rs.map(clean)});
  function parse(b){
@@ -42,6 +43,6 @@ const MealRecipeTransfer=(function recipeTransfer(M){
   }
   M.validate(next);return {next,added,replaced,skipped};
  }
- const template=()=>({format,version,recipes:[{id:"beispiel-rezept",name:"Beispiel: Skyr mit Beeren",tags:["High Protein"],cat:"Vegetarisch",portions:2,kcal:200,protein:26,kh:20,fat:1,cost:3.2,ingredients:[{name:"Skyr natur",qty:500,unit:"g",cost:2},{name:"Beeren (TK)",qty:200,unit:"g",cost:1.2}],steps:["Beeren im Kühlschrank auftauen.","Skyr und Beeren auf zwei Schüsseln verteilen."],meta:"5 Min. (+ Auftauzeit)",extra:"",storage:"Gekühlt aufbewahren und zeitnah essen.",allergens:"Milch",note:"",rating:0,photo:""}]});
+ const template=()=>({format,version,recipes:[{id:"beispiel-rezept",name:"Beispiel: Skyr mit Beeren",tags:["High Protein"],prepMinutes:5,cookMinutes:0,timeEstimated:false,cat:"Vegetarisch",portions:2,kcal:200,protein:26,kh:20,fat:1,cost:3.2,ingredients:[{name:"Skyr natur",qty:500,unit:"g",cost:2},{name:"Beeren (TK)",qty:200,unit:"g",cost:1.2}],steps:["Beeren im Kühlschrank auftauen.","Skyr und Beeren auf zwei Schüsseln verteilen."],meta:"5 Min. (+ Auftauzeit)",extra:"",storage:"Gekühlt aufbewahren und zeitnah essen.",allergens:"Milch",note:"",rating:0,photo:""}]});
  return {pack,parse,merge,matches,template};
 })(MealModel);

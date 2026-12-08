@@ -1,0 +1,23 @@
+'use strict';
+const MealRecipeLibrary=(function recipeLibrary(M,X){
+ const sorts=[["default","Standard (bisherige Reihenfolge)"],["name-asc","Name A–Z"],["name-desc","Name Z–A"],["kcal-asc","Kalorien: niedrig zuerst"],["kcal-desc","Kalorien: hoch zuerst"],["protein-desc","Protein: hoch zuerst"],["protein-asc","Protein: niedrig zuerst"],["kh-asc","Kohlenhydrate: niedrig zuerst"],["kh-desc","Kohlenhydrate: hoch zuerst"],["fat-asc","Fett: niedrig zuerst"],["fat-desc","Fett: hoch zuerst"],["density-desc","Proteindichte: hoch zuerst"],["price-asc","Preis / Portion: günstig zuerst"],["price-desc","Preis / Portion: teuer zuerst"],["rating-desc","Bewertung: beste zuerst"],["total-asc","Gesamtzeit: kurz zuerst"],["total-desc","Gesamtzeit: lang zuerst"],["prep-asc","Vorbereitung: kurz zuerst"],["prep-desc","Vorbereitung: lang zuerst"],["cook-asc","Garzeit: kurz zuerst"],["cook-desc","Garzeit: lang zuerst"],["frequency-desc","Meistgekochte zuerst"],["last-desc","Zuletzt gekocht: neu zuerst"],["last-asc","Zuletzt gekocht: alt zuerst"]];
+ const categories=[["all","Alle"],["veg","Vegetarisch / Vegan"],["meat","Fleisch / Fisch"],["poultry","Geflügel"],["meatonly","Fleisch"],["fish","Fisch"],["other","Sonstiges"],["fav","Favoriten"]];
+ const limits=[["maxKcal","Max. kcal / Portion",1],["minProtein","Min. Protein (g)",1],["maxPrice","Max. Preis / Portion (€)",0.01],["maxTotal","Max. Gesamtzeit (Min.)",1],["maxPrep","Max. Vorbereitung (Min.)",1],["maxCook","Max. Garzeit (Min.)",1]];
+ const defaults={sort:"default",query:"",category:"all",tags:[],maxKcal:null,minProtein:null,maxPrice:null,maxTotal:null,maxPrep:null,maxCook:null,expanded:false};
+ const validNum=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0;
+ const total=r=>validNum(r.prepMinutes)&&validNum(r.cookMinutes)?r.prepMinutes+r.cookMinutes:null;
+ const density=r=>validNum(r.protein)&&validNum(r.kcal)&&r.kcal>0?r.protein/r.kcal*100:null;
+ const price=r=>validNum(r.cost)&&validNum(r.portions)&&r.portions>0?r.cost/r.portions:null;
+ function prefs(s){const p=s.preferences?.recipeLibrary||{};const o={...defaults,sort:sorts.some(x=>x[0]===p.sort)?p.sort:"default",category:categories.some(x=>x[0]===p.category)?p.category:"all",query:typeof p.query==="string"?p.query.slice(0,200):"",tags:Array.isArray(p.tags)?[...new Set(p.tags.filter(t=>typeof t==="string"&&t.length<=40).map(X.tagKey))].filter(t=>X.allTags(s).some(x=>X.tagKey(x)===t)):[],expanded:p.expanded===true};for(const [k] of limits)o[k]=validNum(p[k])?p[k]:null;return o}
+ function history(s){const h=new Map();const record=(id,date)=>{const a=h.get(id)||{count:0,last:null};a.count++;if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&(!a.last||date>a.last))a.last=date;h.set(id,a)};for(const w of s.weeks){const run=s.runs[w.id];if(run)for(const id of M.batchIds(w))if(run.cooked[id])record(id,run.cookDates?.[id]||run.started)}for(const a of s.archives)for(const c of a.cooked)record(c.id,c.date||a.ended);for(const l of s.logs||[])record(l.recipeId,l.date);return h}
+ function rows(s,p,pool=s.recipes){
+  const h=history(s),getters={kcal:r=>r.kcal,protein:r=>r.protein,kh:r=>r.kh,fat:r=>r.fat,density,price,rating:r=>r.rating>0?r.rating:null,total,prep:r=>r.prepMinutes,cook:r=>r.cookMinutes,frequency:r=>h.get(r.id)?.count||0,last:r=>h.get(r.id)?.last||null};
+  const category=r=>p.category==="all"||p.category==="fav"&&s.favorites[r.id]||p.category==="meat"&&["meat","poultry","fish"].includes(X.category(r))||p.category==="meatonly"&&X.category(r)==="meat"||p.category===X.category(r)&&p.category!=="meat";
+  const checks=[["maxKcal",r=>r.kcal,false],["minProtein",r=>r.protein,true],["maxPrice",price,false],["maxTotal",total,false],["maxPrep",r=>r.prepMinutes,false],["maxCook",r=>r.cookMinutes,false]];
+  const rs=pool.filter(r=>category(r)&&r.name.toLocaleLowerCase("de-DE").includes(p.query.toLocaleLowerCase("de-DE"))&&p.tags.every(t=>(r.tags||[]).some(x=>X.tagKey(x)===t))&&checks.every(([k,get,min])=>p[k]===null||validNum(get(r))&&(min?get(r)>=p[k]:get(r)<=p[k])));
+  if(p.sort==="default")return rs;
+  const [key,direction]=p.sort.split("-"),sign=direction==="desc"?-1:1;
+  return rs.sort((a,b)=>{if(key==="name")return sign*a.name.localeCompare(b.name,"de");const get=getters[key];if(!get)return 0;const va=get(a),vb=get(b),na=va==null||typeof va==="number"&&!Number.isFinite(va),nb=vb==null||typeof vb==="number"&&!Number.isFinite(vb);if(na!==nb)return na?1:-1;return (na?0:sign*(typeof va==="string"?va.localeCompare(vb):va-vb))||a.name.localeCompare(b.name,"de")})
+ }
+ return {sorts,categories,limits,defaults,prefs,total,density,price,rows,history};
+})(MealModel,MealExtras);

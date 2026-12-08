@@ -120,7 +120,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Tipp: Zum Aufwärmen etwas Wasser zugeben; die Sauce bleibt dadurch cremiger. Zügig abkühlen. Max. 2–3 Tage bei ≤ 4 °C kühlen; übrige Portionen am Kochtag einfrieren. Über Nacht im Kühlschrank auftauen und vollständig durcherhitzen. Richtwert: 2–3 Monate bei −18 °C.",
         "extra": "Knoblauch, Paprikapulver, Oregano, Salz, Pfeffer; etwas Öl",
         "allergens": "Allergene: Gluten (Nudeln), Milchprodukte; Produktetiketten prüfen.",
-        "weekLabel": "Woche A"
+        "weekLabel": "Woche A",
+        "prepMinutes": 15,
+        "cookMinutes": 40,
+        "timeEstimated": true
       },
       {
         "id": "0-B",
@@ -186,7 +189,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Tipp: Gut ausdrücken: Flüssiger Spinat macht den Auflauf sonst wässrig. Zügig abkühlen. Max. 2–3 Tage bei ≤ 4 °C kühlen; übrige Portionen am Kochtag einfrieren. Über Nacht im Kühlschrank auftauen und vollständig durcherhitzen. Richtwert: 2–3 Monate bei −18 °C.",
         "extra": "Knoblauch, Muskat, Salz, Pfeffer; etwas Öl",
         "allergens": "Allergene: Milchprodukte, Ei; Produktetiketten prüfen.",
-        "weekLabel": "Woche A"
+        "weekLabel": "Woche A",
+        "prepMinutes": 20,
+        "cookMinutes": 40,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -391,7 +397,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Tipp: Tzatziki nicht mit einfrieren; frisch zubereiten bzw. kalt lagern. Zügig abkühlen. Max. 2–3 Tage bei ≤ 4 °C kühlen; übrige Portionen am Kochtag einfrieren. Über Nacht im Kühlschrank auftauen und vollständig durcherhitzen. Richtwert: 2–3 Monate bei −18 °C.",
         "extra": "Gyrosgewürz oder Oregano, Paprika, Knoblauch, Salz, Pfeffer; etwas Öl",
         "allergens": "Allergene: Milchprodukte; Gyrosgewürzmischung prüfen.",
-        "weekLabel": "Woche B"
+        "weekLabel": "Woche B",
+        "prepMinutes": 15,
+        "cookMinutes": 35,
+        "timeEstimated": true
       },
       {
         "id": "0-D",
@@ -452,7 +461,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Tipp: Skyr-Topping beim Einfrieren separat lassen; am Esstag ergänzen. Zügig abkühlen. Max. 2–3 Tage bei ≤ 4 °C kühlen; übrige Portionen am Kochtag einfrieren. Über Nacht im Kühlschrank auftauen und vollständig durcherhitzen. Richtwert: 2–3 Monate bei −18 °C.",
         "extra": "Kreuzkümmel, Chili, Paprikapulver, Salz, Pfeffer; Gemüsebrühe/Wasser zum Einweichen",
         "allergens": "Allergene: Soja, Weizen/Gluten (Bulgur), Milchprodukte.",
-        "weekLabel": "Woche B"
+        "weekLabel": "Woche B",
+        "prepMinutes": 15,
+        "cookMinutes": 30,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -632,7 +644,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Tipp: Couscous vor dem Einfrieren gut abkühlen lassen; beim Erhitzen etwas Wasser ergänzen. Zügig abkühlen. Max. 2–3 Tage bei ≤ 4 °C kühlen; übrige Portionen am Kochtag einfrieren. Über Nacht im Kühlschrank auftauen und vollständig durcherhitzen. Richtwert: 2–3 Monate bei −18 °C.",
         "extra": "Currypulver oder Currypaste, Knoblauch, Salz, Pfeffer; etwas Öl",
         "allergens": "Allergene: Weizen/Gluten (Couscous); Currypaste ggf. weitere Allergene.",
-        "weekLabel": "Woche C"
+        "weekLabel": "Woche C",
+        "prepMinutes": 15,
+        "cookMinutes": 30,
+        "timeEstimated": true
       },
       {
         "id": "0-F",
@@ -693,7 +708,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Tipp: Hüttenkäse kann für eine glattere Sauce zuvor püriert werden. Zügig abkühlen. Max. 2–3 Tage bei ≤ 4 °C kühlen; übrige Portionen am Kochtag einfrieren. Über Nacht im Kühlschrank auftauen und vollständig durcherhitzen. Richtwert: 2–3 Monate bei −18 °C.",
         "extra": "Knoblauch, Oregano, Muskat, Salz, Pfeffer; etwas Öl",
         "allergens": "Allergene: Milchprodukte; Gnocchi je nach Produkt Weizen/Gluten und Ei.",
-        "weekLabel": "Woche C"
+        "weekLabel": "Woche C",
+        "prepMinutes": 15,
+        "cookMinutes": 30,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -888,7 +906,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Tipp: Die Tortillas saugen Sauce auf; nach dem Aufwärmen ggf. etwas Wasser zugeben. Zügig abkühlen. Max. 2–3 Tage bei ≤ 4 °C kühlen; übrige Portionen am Kochtag einfrieren. Über Nacht im Kühlschrank auftauen und vollständig durcherhitzen. Richtwert: 2–3 Monate bei −18 °C.",
         "extra": "Kreuzkümmel, Chili, geräucherte Paprika, Salz, Pfeffer; etwas Öl",
         "allergens": "Allergene: Weizen/Gluten (Tortillas), Milchprodukte; Tortillaetikett prüfen.",
-        "weekLabel": "Woche D"
+        "weekLabel": "Woche D",
+        "prepMinutes": 15,
+        "cookMinutes": 35,
+        "timeEstimated": true
       },
       {
         "id": "0-H",
@@ -949,7 +970,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Tipp: Nach dem Auftauen im Ofen mit etwas Tomatensauce abgedeckt erwärmen. Zügig abkühlen. Max. 2–3 Tage bei ≤ 4 °C kühlen; übrige Portionen am Kochtag einfrieren. Über Nacht im Kühlschrank auftauen und vollständig durcherhitzen. Richtwert: 2–3 Monate bei −18 °C.",
         "extra": "Knoblauch, Paprikapulver, Oregano, Salz, Pfeffer; Gemüsebrühe/Wasser zum Einweichen",
         "allergens": "Allergene: Soja, Weizen/Gluten (Bulgur), Milchprodukte.",
-        "weekLabel": "Woche D"
+        "weekLabel": "Woche D",
+        "prepMinutes": 20,
+        "cookMinutes": 40,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -1175,7 +1199,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche E"
+        "weekLabel": "Woche E",
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true
       },
       {
         "id": "1-B",
@@ -1284,7 +1311,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche E"
+        "weekLabel": "Woche E",
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -1587,7 +1617,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Skyr separat frisch ergänzen; die Kohlpfanne ohne Dip einfrieren.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche F"
+        "weekLabel": "Woche F",
+        "prepMinutes": 15,
+        "cookMinutes": 25,
+        "timeEstimated": true
       },
       {
         "id": "1-D",
@@ -1684,7 +1717,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Schonend in der Mikrowelle erwärmen; nach dem Einfrieren kann die Frittata etwas Wasser abgeben.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche F"
+        "weekLabel": "Woche F",
+        "prepMinutes": 15,
+        "cookMinutes": 35,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -1981,7 +2017,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Fischportionen, die nicht am Folgetag gegessen werden, direkt einfrieren; Dip frisch ergänzen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche G"
+        "weekLabel": "Woche G",
+        "prepMinutes": 10,
+        "cookMinutes": 30,
+        "timeEstimated": true
       },
       {
         "id": "1-F",
@@ -2090,7 +2129,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche G"
+        "weekLabel": "Woche G",
+        "prepMinutes": 15,
+        "cookMinutes": 25,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -2405,7 +2447,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Skyr-Topping erst beim Essen ergänzen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche H"
+        "weekLabel": "Woche H",
+        "prepMinutes": 15,
+        "cookMinutes": 20,
+        "timeEstimated": true
       },
       {
         "id": "1-H",
@@ -2514,7 +2559,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche H"
+        "weekLabel": "Woche H",
+        "prepMinutes": 20,
+        "cookMinutes": 40,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -2841,7 +2889,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Reis besonders schnell abkühlen, nur die Portion für den Folgetag kühlen; Rest einfrieren.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche I"
+        "weekLabel": "Woche I",
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true
       },
       {
         "id": "2-B",
@@ -2932,7 +2983,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Quark-Dip frisch ergänzen; Kartoffelpfanne lässt sich portionsweise einfrieren.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche I"
+        "weekLabel": "Woche I",
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -3241,7 +3295,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche J"
+        "weekLabel": "Woche J",
+        "prepMinutes": 15,
+        "cookMinutes": 25,
+        "timeEstimated": true
       },
       {
         "id": "2-D",
@@ -3350,7 +3407,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche J"
+        "weekLabel": "Woche J",
+        "prepMinutes": 15,
+        "cookMinutes": 25,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -3665,7 +3725,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Fisch und Erbsenpüree beim Aufwärmen abdecken, um Austrocknen zu vermeiden.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche K"
+        "weekLabel": "Woche K",
+        "prepMinutes": 10,
+        "cookMinutes": 35,
+        "timeEstimated": true
       },
       {
         "id": "2-F",
@@ -3780,7 +3843,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Skyr separat lagern oder frisch anrühren.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche K"
+        "weekLabel": "Woche K",
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -4083,7 +4149,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche L"
+        "weekLabel": "Woche L",
+        "prepMinutes": 15,
+        "cookMinutes": 25,
+        "timeEstimated": true
       },
       {
         "id": "2-H",
@@ -4192,7 +4261,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Skyr nicht mit einfrieren; frisch unterrühren.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche L"
+        "weekLabel": "Woche L",
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -4481,7 +4553,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche M"
+        "weekLabel": "Woche M",
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true
       },
       {
         "id": "3-B",
@@ -4590,7 +4665,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche M"
+        "weekLabel": "Woche M",
+        "prepMinutes": 15,
+        "cookMinutes": 25,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -4903,7 +4981,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche N"
+        "weekLabel": "Woche N",
+        "prepMinutes": 20,
+        "cookMinutes": 25,
+        "timeEstimated": true
       },
       {
         "id": "3-D",
@@ -5006,7 +5087,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche N"
+        "weekLabel": "Woche N",
+        "prepMinutes": 10,
+        "cookMinutes": 20,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -5325,7 +5409,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche O"
+        "weekLabel": "Woche O",
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true
       },
       {
         "id": "3-F",
@@ -5434,7 +5521,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche O"
+        "weekLabel": "Woche O",
+        "prepMinutes": 20,
+        "cookMinutes": 25,
+        "timeEstimated": true
       }
     ],
     "cook": {
@@ -5729,7 +5819,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen und spätestens nach 2 Stunden kalt stellen. Bei maximal 4 °C die Portionen für die nächsten 1–2 Tage kühlen, den Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate für die Qualität). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen.",
         "extra": "",
         "allergens": "Milch und Milchprodukte.",
-        "weekLabel": "Woche P"
+        "weekLabel": "Woche P",
+        "prepMinutes": 20,
+        "cookMinutes": 40,
+        "timeEstimated": true
       },
       {
         "id": "3-H",
@@ -5826,7 +5919,10 @@ window.MEAL_DEFAULTS = [
         "storage": "Rasch in flachen Boxen abkühlen (spätestens nach 2 Std. kalt stellen; Reis möglichst binnen 1 Std.). Bei max. 4 °C nur die ersten 1–2 Tage kühlen, Rest am Kochtag einfrieren (−18 °C, ideal 2–3 Monate). Über Nacht im Kühlschrank auftauen und auf mindestens 74 °C durcherhitzen. Beim Aufwärmen bei Bedarf 1–2 EL Wasser hinzufügen.",
         "extra": "",
         "allergens": "",
-        "weekLabel": "Woche P"
+        "weekLabel": "Woche P",
+        "prepMinutes": 15,
+        "cookMinutes": 35,
+        "timeEstimated": true
       }
     ],
     "cook": {
