@@ -1,0 +1,37 @@
+'use strict';
+const MealExtras=(function extras(M){
+ const tagKey=x=>x.trim().toLocaleLowerCase("de-DE");
+ function tags(raw){const xs=Array.isArray(raw)?raw:String(raw??"").split(/[,;\n]/);return [...new Map(xs.filter(x=>typeof x==="string").map(x=>x.trim().slice(0,40)).filter(Boolean).map(x=>[tagKey(x),x])).values()].slice(0,50)}
+ function renameTag(s,old,next){const key=tagKey(old);for(const r of s.recipes)r.tags=tags((r.tags||[]).flatMap(t=>tagKey(t)===key?(next?[next]:[]):[t]));}
+ function allTags(s){return tagsUnbounded(s.recipes.flatMap(r=>r.tags||[])).sort((a,b)=>a.localeCompare(b,"de"))}
+ function tagsUnbounded(xs){return [...new Map(xs.map(x=>[tagKey(x),x])).values()]}
+ const daysLeft=(until,today=M.today())=>Math.round((Date.parse(until+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000);
+ const quality=(x,today=M.today())=>daysLeft(x.until,today)<0?"past":daysLeft(x.until,today)<=14?"soon":"good";
+ function category(r){const c=(r?.cat||"").toLowerCase();return /vegetar|vegan/.test(c)?"veg":/hähnchen|pute|geflügel|truthahn/.test(c)?"poultry":/fisch/.test(c)?"fish":/fleisch|rind|schwein|hack/.test(c)?"meat":"other"}
+ const cats=[["all","Alle Kategorien"],["veg","Vegetarisch / Vegan"],["poultry","Geflügel"],["meat","Fleisch"],["fish","Fisch"],["other","Sonstiges"]];
+ const sorts=[["until","Richtdatum (früh zuerst)"],["new","Zuletzt eingefroren"],["old","Am längsten eingefroren"],["qty","Portionen (absteigend)"],["protein","Protein (absteigend)"],["kcal","Kalorien (aufsteigend)"],["name","Rezeptname A–Z"]];
+ const defaults={availability:"available",quality:"all",category:"all",favorite:false,sort:"until",query:""};
+ function prefs(s){const p=s.preferences?.stockFilters||{};return {...defaults,availability:["all","available","empty"].includes(p.availability)?p.availability:defaults.availability,quality:["all","good","soon","past"].includes(p.quality)?p.quality:"all",category:cats.some(x=>x[0]===p.category)?p.category:"all",favorite:p.favorite===true,sort:sorts.some(x=>x[0]===p.sort)?p.sort:"until",query:typeof p.query==="string"?p.query.slice(0,200):""}}
+ function rows(s,p,today=M.today()){const get=x=>M.getRecipe(s,x.recipeId);return s.stock.filter(x=>(p.availability==="all"||(p.availability==="available"?x.qty>0:x.qty===0))&&(p.quality==="all"||quality(x,today)===p.quality)&&(p.category==="all"||category(get(x))===p.category)&&(!p.favorite||s.favorites[x.recipeId])&&((get(x)?.name||"")+" "+(x.note||"")).toLocaleLowerCase("de-DE").includes(p.query.toLocaleLowerCase("de-DE"))).sort((a,b)=>{const ra=get(a),rb=get(b);return (p.sort==="new"?b.date.localeCompare(a.date):p.sort==="old"?a.date.localeCompare(b.date):p.sort==="qty"?b.qty-a.qty:p.sort==="protein"?(rb?.protein??-1)-(ra?.protein??-1):p.sort==="kcal"?(ra?.kcal??Infinity)-(rb?.kcal??Infinity):p.sort==="name"?(ra?.name||"").localeCompare(rb?.name||"","de"):a.until.localeCompare(b.until))||a.until.localeCompare(b.until)})}
+ function moveStock(s,id,delta){const x=s.stock.find(x=>x.id===id);if(!x||!Number.isInteger(delta)||!delta||x.qty+delta<0||x.qty+delta>10000)return false;s.stockHistory??=[];s.stockHistory.unshift({id:M.uid("stockevent"),stockId:id,name:M.getRecipe(s,x.recipeId)?.name||"Rezept",date:M.today(),before:x.qty,after:x.qty+delta,undone:false,locked:false});x.qty+=delta;return true}
+ function lockStock(s,id){for(const e of s.stockHistory||[])if(e.stockId===id)e.locked=true}
+ function canUndo(s,event){const x=s.stock.find(x=>x.id===event.stockId);return !!x&&!event.locked&&!event.undone&&x.qty===event.after&&(s.stockHistory||[]).find(e=>e.stockId===event.stockId&&!e.undone)?.id===event.id}
+ function undoStock(s,id){const e=(s.stockHistory||[]).find(x=>x.id===id);if(!e||!canUndo(s,e))return false;s.stock.find(x=>x.id===e.stockId).qty=e.before;e.undone=true;return true}
+ function swapDays(w,run,a,b){if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>6||b>6||a===b)return false;[w.days[a],w.days[b]]=[w.days[b],w.days[a]];if(run){for(const map of [run.eaten,run.mealDates])if(map){const ka="day-"+a,kb="day-"+b,va=map[ka],vb=map[kb];delete map[ka];delete map[kb];if(vb!==undefined)map[ka]=vb;if(va!==undefined)map[kb]=va}}return true}
+ const validDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ function stats(s,period="all",today=M.today()){
+  const inRange=d=>period==="all"||validDate(d)&&(period==="month"?d.slice(0,7)===today.slice(0,7):period==="year"?d.slice(0,4)===today.slice(0,4):d.slice(0,7)===period);
+  let eaten=0,kcal=0,protein=0,kKnown=0,pKnown=0,estimated=0,cooked=0,portions=0,archived=0,actual=0,plan=0,actualCount=0,actualPortions=0,pairedActual=0,pairedPlan=0,paired=0;const monthly=new Map(),freq=new Map(),history=[];
+  const month=d=>{const k=validDate(d)?d.slice(0,7):"Unbekannt";if(!monthly.has(k))monthly.set(k,{key:k,actual:0,planned:0,actualCount:0,planCount:0});return monthly.get(k)};
+  function cost(sum,d,estimatedDate=false){if(!inRange(d))return;const m=month(d);if(sum.cost!=null){plan+=sum.cost;m.planned+=sum.cost;m.planCount++}if(sum.actual!=null){actual+=sum.actual;actualCount++;actualPortions+=sum.portions||0;m.actual+=sum.actual;m.actualCount++;if(sum.cost!=null){paired++;pairedPlan+=sum.cost;pairedActual+=sum.actual}}if(estimatedDate&&sum.actual!=null)estimated++}
+  function meal(d,r,approx){if(!inRange(d))return;eaten++;if(r?.kcal!=null){kcal+=r.kcal;kKnown++}if(r?.protein!=null){protein+=r.protein;pKnown++}if(approx)estimated++}
+  function cook(id,name,p,d,approx){if(!inRange(d))return;cooked++;portions+=p;if(approx)estimated++;const o=freq.get(id)||{name,count:0,portions:0};o.count++;o.portions+=p;freq.set(id,o);history.push({name,portions:p,date:d,estimated:approx})}
+  for(const w of M.weeks(s)){const run=M.run(s,w),sum=M.summary(s,w);const d=run.actualDate||run.started;cost(sum,d,!run.actualDate);for(const x of M.slots(w))if(run.eaten[x.key])meal(run.mealDates?.[x.key]||run.started,M.getRecipe(s,x.id),!run.mealDates?.[x.key]);for(const id of M.batchIds(w))if(run.cooked[id])cook(id,M.getRecipe(s,id)?.name||id,M.batchCount(w,id),run.cookDates?.[id]||run.started,!run.cookDates?.[id])}
+  for(const a of s.archives){const d=a.run?.actualDate||a.ended;cost(a.summary,d,!a.run?.actualDate);if(inRange(a.ended))archived++;const meals=(a.meals||[]).filter(x=>x.eaten);if(meals.length===a.summary.allEaten&&meals.every(x=>Object.hasOwn(x,"kcal"))){for(const x of meals)meal(x.date||a.ended,x,!x.date)}else if(inRange(a.ended)){eaten+=a.summary.allEaten;estimated+=a.summary.allEaten;if(a.summary.nutritionKnown>0&&a.summary.nutritionKnown===a.summary.allEaten){kcal+=a.summary.kcal||0;protein+=a.summary.protein||0;kKnown+=a.summary.nutritionKnown;pKnown+=a.summary.nutritionKnown}}
+  for(const c of a.cooked)cook(c.id,c.name,c.portions,c.date||a.ended,!c.date)}
+  for(const l of s.logs||[])cook(l.recipeId,l.name,l.portions,l.date,false);
+  const consumed=(s.stockHistory||[]).filter(e=>!e.undone&&e.after<e.before&&inRange(e.date)).reduce((a,e)=>a+e.before-e.after,0);
+  return {eaten,kcal,protein,kKnown,pKnown,estimated,cooked,portions,archived,actual,plan,actualCount,actualPortions,pairedActual,pairedPlan,paired,consumed,monthly:[...monthly.values()].sort((a,b)=>b.key.localeCompare(a.key)),freq:[...freq.values()].sort((a,b)=>b.count-a.count),history:history.sort((a,b)=>(b.date||"").localeCompare(a.date||""))};
+ }
+ return {tags,tagKey,renameTag,allTags,daysLeft,quality,category,cats,sorts,defaults,prefs,rows,moveStock,lockStock,canUndo,undoStock,swapDays,stats};
+})(MealModel);

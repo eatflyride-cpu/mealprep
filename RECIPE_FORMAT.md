@@ -48,3 +48,5 @@ UTF-8 JSON. Ein oder mehrere Rezepte in `recipes`. Exportiert werden nur Rezepte
 ```
 
 Pflichtfelder je Rezept: `name`, `portions` (1–100, ganzzahlig), `ingredients` (mindestens eine Zutat mit `name`, `qty` > 0, `unit`), `steps` (mindestens ein Text). `id` optional; eindeutige ID aus Buchstaben, Ziffern, Bindestrich, Unterstrich. `cat` optional. `kcal`, `protein`, `kh`, `fat` sind pro Portion; `cost` und Zutatenkosten in EUR für das gesamte Basisrezept. Mengen gelten für das Basisrezept. Unbekannte Nährwerte/Kosten: `null` oder weglassen. `photo` optional als JPEG/PNG/WebP Data-URL, `rating` 0–5. Import prüft vor dem Speichern; Duplikate nach ID oder Name können übersprungen, kopiert oder ersetzt werden. Mehrdeutige Treffer werden beim Ersetzen übersprungen.
+
+Seit App 2.3 optional `tags`: Array aus bis zu 50 nichtleeren Strings (je maximal 40 Zeichen). Beispiel: `"tags": ["High Protein", "Ofengericht"]`. Formatversion bleibt 1; frühere Dateien ohne Tags bleiben kompatibel.
