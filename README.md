@@ -1,0 +1,19 @@
+# Mealprep 2.0
+
+## Bereitstellung auf GitHub Pages
+Die Dateien aus diesem Ordner (inklusive assets/) in das bestehende Repository übernehmen. index.html muss im Hauptordner liegen. Die bisherige Pages-Konfiguration bleibt bestehen. Kein Server, Konto oder externer Dienst nötig. Der Service Worker und das App-Manifest funktionieren über HTTPS (oder localhost), nicht bei direktem Öffnen von file://.
+
+## Daten
+Alle Benutzerdaten werden im Browser gespeichert. Beim ersten Start werden vorhandene Tracking-Daten der Version 1 soweit übertragbar übernommen. Geänderte Einkaufsmengen werden bewusst nicht als erledigt vorausgesetzt. Backup-Import unterstützt Version 1 und 2. Der Export enthält auch eigene Rezeptfotos, Vorräte und Archive. Die App synchronisiert nicht zwischen Geräten. Ein Backup enthält persönliche Daten und sollte nicht in das öffentliche Repository geladen werden.
+
+## Nutzung
+- Plan: Wochen anlegen, bearbeiten, Kochmengen, Reserven und tatsächliche Einkaufskosten erfassen. Der Neustart archiviert vorhandenen Fortschritt; bestehende Bestände bleiben unabhängig.
+- Rezepte: freie Suche, Favoriten, Kategorien, alle Wochen oder aktuelle Woche. Bearbeiten, duplizieren, Bild und Notizen hinterlegen; Portionsregler ändert Zutaten und geschätzte Kosten, nicht den ursprünglichen Wochenplan.
+- Einkauf: Woche, Einzelrezept oder eigene Liste mehrerer Rezepte. Artikel abhaken oder als vorhanden kennzeichnen. Checklisten sind pro Auswahl getrennt. Zusammenfassung nach Zutat und Einheit (unterschiedliche Einheiten bleiben getrennt).
+- Vorrat: Einfriervorgänge als eigene Einträge erfassen und Portionen entnehmen. Der voreingestellte 3-Monats-Richtwert betrifft Qualität, nicht Sicherheit.
+- Kochmodus: Schritt für Schritt, Timer im Vordergrund; keine garantierten Hintergrundmeldungen.
+- Start → Statistik: Kochaktivität, Istkosten und Wochenarchiv.
+- Einstellungen: Backup exportieren/importieren, Installation. Bestehende Browserdaten werden bei einem GitHub-Pages-Update nicht absichtlich gelöscht.
+
+## Lokaler Test
+In diesem Ordner `python -m http.server 8765` ausführen und http://localhost:8765/ öffnen.

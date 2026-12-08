@@ -1,0 +1,89 @@
+/* Persistent domain model. No network calls. */
+'use strict';
+const MealModel=(()=>{
+  const DEFAULTS=window.MEAL_DEFAULTS, KEY='philipp-mealprep-v2', OLD='philipp-mealprep-v1';
+  const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const uid=prefix=>prefix+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10));
+  const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+  const addMonths=(iso,count)=>{const [y,m,d]=iso.split('-').map(Number),end=new Date(y,m-1+count+1,0);const out=new Date(y,m-1+count,Math.min(d,end.getDate()));return [out.getFullYear(),String(out.getMonth()+1).padStart(2,'0'),String(out.getDate()).padStart(2,'0')].join('-')};
+  const freshRun=()=>({id:uid('run'),started:today(),eaten:{},cooked:{},actual:null});
+  const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x)&&!['constructor','prototype','__proto__'].includes(x);
+  const number=(x,lo=0,hi=1000000)=>typeof x==='number'&&Number.isFinite(x)&&x>=lo&&x<=hi;
+  const nullable=(x,lo=0,hi=1000000)=>x===null||number(x,lo,hi);
+  const text=(x,max=10000)=>typeof x==='string'&&x.length<=max;
+  const str=(x,max=10000)=>String(x??'').trim().slice(0,max);
+  const qty=x=>Math.round(x*1000000)/1000000;
+  const clampPort=x=>Math.max(1,Math.min(100,Math.round(Number(x)||1)));
+  function initial(){
+    const recipes=DEFAULTS.flatMap(w=>w.recipes.map(r=>({...clone(r),note:'',rating:0,photo:'',original:true})));
+    const weeks=DEFAULTS.filter(w=>w.days.length&&w.recipes.length).map(w=>({id:'week-'+w.id,label:w.label,days:w.days.map(d=>d.id),batches:Object.fromEntries(w.recipes.map(r=>[r.id,r.portions])),note:w.cook.note}));
+    return {schema:2,recipes,weeks,activeWeek:weeks[0]?.id||'',runs:Object.fromEntries(weeks.map(w=>[w.id,freshRun()])),archives:[],stock:[],logs:[],favorites:{},steps:{},recipePortions:{},shopping:{},custom:{recipes:{},items:[]},preferences:{recipeScope:'all'}};
+  }
+  const getRecipe=(s,id)=>s.recipes.find(r=>r.id===id);
+  const plannedCount=(w,id)=>w.days.filter(x=>x===id).length;
+  function batchIds(w){return [...new Set(w.days.filter(Boolean))]}
+  const batchCount=(w,id)=>Math.max(plannedCount(w,id),Number(w.batches[id])||0);
+  const batchTotal=w=>batchIds(w).reduce((a,id)=>a+batchCount(w,id),0);
+  function slots(w){const regular=w.days.flatMap((id,i)=>id?[{id,key:'day-'+i,day:DAYS[i],reserve:false}]:[]);const reserves=batchIds(w).flatMap(id=>Array.from({length:Math.max(0,batchCount(w,id)-plannedCount(w,id))},(_,i)=>({id,key:'reserve-'+id+'-'+i,day:'Extra',reserve:true})));return [...regular,...reserves]}
+  function weeks(s){return s.weeks.filter(w=>w.days.some(id=>id&&getRecipe(s,id)))}
+  function week(s){return weeks(s).find(w=>w.id===s.activeWeek)||weeks(s)[0]||null}
+  function run(s,w){return s.runs[w.id]||(s.runs[w.id]=freshRun())}
+  const servingCount=(s,id)=>clampPort(s.recipePortions[id]||getRecipe(s,id)?.portions||1);
+  function scaled(r,p){return r.ingredients.map(it=>({...it,qty:qty(it.qty*p/r.portions),cost:typeof it.cost==='number'?qty(it.cost*p/r.portions):null}))}
+  const recipeCost=(r,p)=>r&&number(r.cost)?r.cost*p/r.portions:null;
+  function planCost(s,w){const costs=batchIds(w).map(id=>recipeCost(getRecipe(s,id),batchCount(w,id)));return costs.every(x=>x!==null)?costs.reduce((a,x)=>a+x,0):null}
+  const keyName=(name,unit)=>name.trim().toLocaleLowerCase('de-DE')+'|'+unit.trim().toLocaleLowerCase('de-DE');
+  function combine(parts,extras=[]){const map=new Map();for(const it of parts){const k=keyName(it.name,it.unit),o=map.get(k)||{key:k,name:it.name,unit:it.unit,qty:0,cost:0,unknownCost:false};o.qty=qty(o.qty+it.qty);if(number(it.cost))o.cost+=it.cost;else o.unknownCost=true;map.set(k,o)}for(const it of extras){const name=it.name.trim(),k='extra|'+name.toLocaleLowerCase('de-DE');if(!map.has(k))map.set(k,{key:k,name,unit:'',qty:null,cost:null,unknownCost:true})}return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'))}
+  function shoppingItems(s,mode,id){
+    let rs=[],parts=[],extras=[];
+    if(mode==='recipe'){let r=getRecipe(s,id);if(r)rs=[[r,servingCount(s,id)]]}
+    else if(mode==='week'){let w=week(s);if(w)rs=batchIds(w).map(i=>[getRecipe(s,i),batchCount(w,i)]).filter(x=>x[0])}
+    else if(mode==='custom'){rs=Object.entries(s.custom.recipes).map(([id,p])=>[getRecipe(s,id),p]).filter(x=>x[0]);parts=s.custom.items.filter(x=>x.qty!==null).map(x=>({...x,cost:null}));extras=s.custom.items.filter(x=>x.qty===null)}
+    for(let [r,p] of rs){parts.push(...scaled(r,p));if(r.extra)extras.push(...r.extra.split(/[,;]/).map(name=>({name:name.trim()})).filter(x=>x.name))}
+    return combine(parts,extras)
+  }
+  function scope(s,mode,id){if(mode==='week'){let w=week(s);return w?'week|'+run(s,w).id:'week|none'}return mode==='recipe'?'recipe|'+id:'custom'}
+  function checklist(s,scope){return s.shopping[scope]||(s.shopping[scope]={checked:{},pantry:{}})}
+  const itemKey=o=>o.key+'|'+(o.qty===null?'extra':o.qty);
+  function summary(s,w){const r=run(s,w),sl=slots(w),regular=sl.filter(x=>!x.reserve),eaten=sl.filter(x=>r.eaten[x.key]);return {meals:regular.length,eaten:regular.filter(x=>r.eaten[x.key]).length,allEaten:eaten.length,portions:batchTotal(w),cooked:batchIds(w).filter(id=>r.cooked[id]).length,recipes:batchIds(w).length,cost:planCost(s,w),actual:r.actual,kcal:eaten.reduce((a,x)=>a+(getRecipe(s,x.id)?.kcal||0),0),protein:eaten.reduce((a,x)=>a+(getRecipe(s,x.id)?.protein||0),0),nutritionKnown:eaten.filter(x=>getRecipe(s,x.id)?.kcal!=null&&getRecipe(s,x.id)?.protein!=null).length}}
+  function snapshot(s,w){
+    const r=run(s,w),sum=summary(s,w);return {id:r.id,weekId:w.id,label:w.label,started:r.started,ended:today(),summary:sum,cooked:batchIds(w).filter(id=>r.cooked[id]).map(id=>({id,name:getRecipe(s,id)?.name||id,portions:batchCount(w,id)})),week:clone(w),run:clone(r),meals:slots(w).map(x=>({...x,name:getRecipe(s,x.id)?.name||x.id,eaten:!!r.eaten[x.key]})),shopping:clone(s.shopping['week|'+r.id]||{checked:{},pantry:{}})}
+  }
+  function hasProgress(s,w){const r=run(s,w),check=s.shopping['week|'+r.id];return Object.values(r.eaten).some(Boolean)||Object.values(r.cooked).some(Boolean)||r.actual!==null||!!(check&&[...Object.values(check.checked),...Object.values(check.pantry)].some(Boolean))}
+  function restart(s,w,archive=true){if(archive&&hasProgress(s,w))s.archives.unshift(snapshot(s,w));s.runs[w.id]=freshRun()}
+  function labelFor(s){let i=0;while(true){let value=i+1,label='';while(value){value--;label=String.fromCharCode(65+value%26)+label;value=Math.floor(value/26)}if(!s.weeks.some(w=>w.label==='Woche '+label))return 'Woche '+label;i++}}
+  function migrate(old,oldWeek){
+    const s=initial();if(!old||typeof old!=='object')return s;
+    if(old.favorites&&typeof old.favorites==='object')s.favorites=Object.fromEntries(Object.entries(old.favorites).filter(([id,v])=>validId(id)&&v===true));
+    if(old.steps&&typeof old.steps==='object')s.steps=Object.fromEntries(Object.entries(old.steps).filter(([id,v])=>validId(id)&&v===true));
+    for(let d of DEFAULTS){let w=s.weeks.find(x=>x.id==='week-'+d.id);if(!w)continue;let r=run(s,w);
+      d.days.forEach((v,i)=>{if(old.eaten?.[v.key])r.eaten['day-'+i]=true});
+      const reserves=slots(w).filter(x=>x.reserve);d.reserve.forEach((v,i)=>{if(old.eaten?.[v.key]&&reserves[i])r.eaten[reserves[i].key]=true});
+      for(let id of d.cook.ids){if(old.cooked?.[id])r.cooked[id]=true;getRecipe(s,id)?.steps.forEach((_,i)=>{if(old.steps?.[id+'-'+i])s.steps[r.id+'|'+id+'-'+i]=true})}
+      if(number(old.actual?.[d.cook.key]))r.actual=old.actual[d.cook.key];
+      const sc='week|'+r.id,items=combine(d.shop.items);for(let o of items)if(old.shopping?.[d.shop.key+'|'+o.name+'|'+o.unit])checklist(s,sc).checked[itemKey(o)]=true;
+    }
+    for(let r of s.recipes)for(let it of combine(r.ingredients))if(old.shopping?.['recipe|'+r.id+'|'+it.name+'|'+it.unit])checklist(s,'recipe|'+r.id).checked[itemKey(it)]=true;
+    if(s.weeks.some(w=>w.id==='week-'+oldWeek))s.activeWeek='week-'+oldWeek;
+    return s
+  }
+  function validate(s){
+    if(!s||s.schema!==2||!Array.isArray(s.recipes)||s.recipes.length>3000||!Array.isArray(s.weeks)||s.weeks.length>1000||!Array.isArray(s.archives)||!Array.isArray(s.stock)||!s.runs||!s.custom||!s.shopping)throw Error('Ungültiges Backupformat.');
+    const ids=new Set();
+    for(let r of s.recipes){if(!validId(r.id)||ids.has(r.id)||!text(r.name,200)||!r.name.trim()||!number(r.portions,1,100)||!Number.isInteger(r.portions)||!text(r.cat,80)||!Array.isArray(r.ingredients)||r.ingredients.length>200||!Array.isArray(r.steps)||r.steps.length>200||!r.steps.every(x=>text(x,20000))||!['kcal','protein','kh','fat','cost'].every(k=>nullable(r[k]))||!r.ingredients.every(x=>text(x.name,200)&&text(x.unit,40)&&number(x.qty,0,10000000)&&(x.cost==null||number(x.cost)))||!['meta','extra','storage','allergens','note'].every(k=>text(r[k]??'',20000))||!number(r.rating??0,0,5)||!text(r.photo??'',1500000)||r.photo&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.photo))throw Error('Ungültige Rezeptdaten.');ids.add(r.id)}
+    const wi=new Set();for(let w of s.weeks){if(!validId(w.id)||wi.has(w.id)||!text(w.label,60)||!Array.isArray(w.days)||w.days.length!==7||!w.days.every(x=>x===null||x===''||ids.has(x))||!w.batches||!Object.entries(w.batches).every(([id,n])=>ids.has(id)&&number(n,1,100)&&Number.isInteger(n))||!text(w.note??'',20000))throw Error('Ungültige Wochenplanung.');wi.add(w.id)}
+    const validRun=r=>r&&validId(r.id)&&text(r.started,30)&&r.eaten&&typeof r.eaten==='object'&&r.cooked&&typeof r.cooked==='object'&&nullable(r.actual);
+    for(let [id,r] of Object.entries(s.runs))if(!wi.has(id)||!validRun(r))throw Error('Ungültiges Tracking.');
+    if(!s.archives.every(a=>a&&validId(a.id)&&text(a.label,60)&&text(a.ended,30)&&a.summary&&['meals','eaten','allEaten','portions','cooked','recipes'].every(k=>number(a.summary[k]))&&nullable(a.summary.actual)&&nullable(a.summary.cost)&&Array.isArray(a.cooked)&&a.cooked.every(c=>validId(c.id)&&text(c.name,200)&&number(c.portions))))throw Error('Ungültiges Archiv.');
+    if(!s.stock.every(x=>validId(x.id)&&ids.has(x.recipeId)&&number(x.qty,0,10000)&&Number.isInteger(x.qty)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&/^\d{4}-\d{2}-\d{2}$/.test(x.until)&&text(x.note??'',1000)))throw Error('Ungültiger Vorrat.');
+    if(!s.custom.recipes||!Object.entries(s.custom.recipes).every(([id,p])=>ids.has(id)&&number(p,1,100)&&Number.isInteger(p))||!Array.isArray(s.custom.items)||!s.custom.items.every(x=>validId(x.id)&&text(x.name,200)&&text(x.unit,40)&&nullable(x.qty,0,10000000)))throw Error('Ungültige Einkaufsliste.');
+    for(let k of ['favorites','steps','recipePortions'])if(!s[k]||typeof s[k]!=='object')throw Error('Ungültige Einstellungen.');
+    for(let [k,v] of Object.entries(s.shopping))if(!v||typeof v.checked!=='object'||!v.checked||typeof v.pantry!=='object'||!v.pantry)throw Error('Ungültige Einkaufshaken.');
+    s.logs=s.logs||[];if(!Array.isArray(s.logs)||!s.logs.every(x=>validId(x.id)&&ids.has(x.recipeId)&&text(x.name,200)&&number(x.portions,1,100)&&text(x.date,30)))throw Error('Ungültige Kochhistorie.');s.preferences=s.preferences&&typeof s.preferences==='object'&&!Array.isArray(s.preferences)?s.preferences:{recipeScope:'all'};if(s.preferences.timer&&(!number(s.preferences.timer.end,0,10000000000000)||!number(s.preferences.timer.minutes,1,240)))delete s.preferences.timer;if(!wi.has(s.activeWeek))s.activeWeek=weeks(s)[0]?.id||'';return s
+  }
+  function load(){try{const raw=localStorage.getItem(KEY);if(raw)return {state:validate(JSON.parse(raw)),ok:true};const prev=localStorage.getItem(OLD);return {state:prev?migrate(JSON.parse(prev),localStorage.getItem(OLD+'-week')):initial(),ok:true}}catch(e){return {state:initial(),ok:false,error:'Gespeicherte Daten konnten nicht gelesen werden. Sie wurden nicht gelöscht.'}}}
+  const save=s=>{localStorage.setItem(KEY,JSON.stringify(s));return true};
+  function importBackup(b){if(b?.version===1&&b.state)return migrate(b.state,null);return validate(clone(b?.state??b))}
+  return {KEY,DEFAULTS,DAYS,clone,uid,today,addMonths,str,qty,clampPort,initial,getRecipe,plannedCount,batchIds,batchCount,batchTotal,slots,weeks,week,run,servingCount,scaled,planCost,recipeCost,combine,shoppingItems,scope,checklist,itemKey,summary,snapshot,hasProgress,restart,labelFor,load,save,validate,importBackup,validId,number};
+})();
