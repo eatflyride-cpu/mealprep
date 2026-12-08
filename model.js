@@ -52,6 +52,23 @@ const MealModel=(()=>{
   }
   function hasProgress(s,w){const r=run(s,w),check=s.shopping['week|'+r.id];return Object.values(r.eaten).some(Boolean)||Object.values(r.cooked).some(Boolean)||r.actual!==null||!!(check&&[...Object.values(check.checked),...Object.values(check.pantry)].some(Boolean))}
   function restart(s,w,archive=true){if(archive&&hasProgress(s,w))s.archives.unshift(snapshot(s,w));s.runs[w.id]=freshRun()}
+  function deleteWeeks(state,ids,archive=true){
+    const s=clone(state),wanted=new Set(ids),targets=s.weeks.filter(w=>wanted.has(w.id));
+    let archived=0;
+    for(const w of targets){
+      const r=run(s,w),prefix=r.id+'|',steps=Object.fromEntries(Object.entries(s.steps).filter(([k,v])=>k.startsWith(prefix)&&v===true));
+      if(archive&&(hasProgress(s,w)||Object.keys(steps).length)){
+        const snap=snapshot(s,w);snap.steps=steps;s.archives.unshift(snap);archived++;
+      }
+      delete s.runs[w.id];delete s.shopping['week|'+r.id];
+      for(const k of Object.keys(s.steps))if(k.startsWith(prefix))delete s.steps[k];
+    }
+    s.weeks=s.weeks.filter(w=>!wanted.has(w.id));
+    if(!weeks(s).some(w=>w.id===s.activeWeek))s.activeWeek=weeks(s)[0]?.id||'';
+    if(!s.activeWeek)s.preferences.recipeScope='all';
+    if(!s.weeks.length)delete s.shopping['week|none'];
+    validate(s);return {next:s,deleted:targets.length,archived};
+  }
   function labelFor(s){let i=0;while(true){let value=i+1,label='';while(value){value--;label=String.fromCharCode(65+value%26)+label;value=Math.floor(value/26)}if(!s.weeks.some(w=>w.label==='Woche '+label))return 'Woche '+label;i++}}
   function migrate(old,oldWeek){
     const s=initial();if(!old||typeof old!=='object')return s;
@@ -107,5 +124,5 @@ const MealModel=(()=>{
   function load(){try{const raw=localStorage.getItem(KEY);if(raw)return {state:refreshTimes(refreshTuna(validate(JSON.parse(raw)))),ok:true};const prev=localStorage.getItem(OLD);return {state:prev?migrate(JSON.parse(prev),localStorage.getItem(OLD+'-week')):initial(),ok:true}}catch(e){return {state:initial(),ok:false,error:'Gespeicherte Daten konnten nicht gelesen werden. Sie wurden nicht gelöscht.'}}}
   const save=s=>{localStorage.setItem(KEY,JSON.stringify(s));return true};
   function importBackup(b){if(b?.version===1&&b.state)return migrate(b.state,null);return refreshTimes(refreshTuna(validate(clone(b?.state??b))))}
-  return {KEY,DEFAULTS,DAYS,clone,uid,today,addMonths,str,qty,clampPort,initial,getRecipe,plannedCount,batchIds,batchCount,batchTotal,slots,weeks,week,run,servingCount,scaled,planCost,recipeCost,combine,shoppingItems,scope,checklist,itemKey,summary,snapshot,hasProgress,restart,labelFor,load,save,validate,importBackup,validId,number};
+  return {KEY,DEFAULTS,DAYS,clone,uid,today,addMonths,str,qty,clampPort,initial,getRecipe,plannedCount,batchIds,batchCount,batchTotal,slots,weeks,week,run,servingCount,scaled,planCost,recipeCost,combine,shoppingItems,scope,checklist,itemKey,summary,snapshot,hasProgress,restart,deleteWeeks,labelFor,load,save,validate,importBackup,validId,number};
 })();
