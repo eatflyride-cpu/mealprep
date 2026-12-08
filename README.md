@@ -17,3 +17,6 @@ Alle Benutzerdaten werden im Browser gespeichert. Beim ersten Start werden vorha
 
 ## Lokaler Test
 In diesem Ordner `python -m http.server 8765` ausführen und http://localhost:8765/ öffnen.
+
+## Bring! Import
+Unter Einkauf → Zu Bring! importieren: unveränderte Wochen oder Einzelrezepte über den offiziellen Bring!-Rezeptimport öffnen. Einzelrezepte unterstützen die gewählte Portionszahl. Erledigte/vorhandene Zutaten nach dem Öffnen in Bring! abwählen. Für veränderte Listen sind öffentliche Standard-Einzelrezepte separat verfügbar; die exakte offene Liste bleibt kopierbar. Es werden keine persönlichen lokalen Änderungen oder Zugangsdaten veröffentlicht. Die statischen Importseiten unter bring/ enthalten ausschließlich die bereits öffentlichen Ausgangszutaten. Internet und die Bring!-App sind für diesen Import notwendig.
