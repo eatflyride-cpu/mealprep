@@ -7,7 +7,7 @@ const MealExtras=(function extras(M){
  function tagsUnbounded(xs){return [...new Map(xs.map(x=>[tagKey(x),x])).values()]}
  const daysLeft=(until,today=M.today())=>Math.round((Date.parse(until+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000);
  const quality=(x,today=M.today())=>daysLeft(x.until,today)<0?"past":daysLeft(x.until,today)<=14?"soon":"good";
- function category(r){const c=(r?.cat||"").toLowerCase();return /vegetar|vegan/.test(c)?"veg":/hähnchen|pute|geflügel|truthahn/.test(c)?"poultry":/fisch/.test(c)?"fish":/fleisch|rind|schwein|hack/.test(c)?"meat":"other"}
+ function category(r){const c=(r?.cat||"").toLowerCase();if(/vegetar|vegan/.test(c))return "veg";if(/fisch/.test(c))return "fish";if(/hähnchen|pute|geflügel|truthahn/.test(c))return "poultry";if(/rind|schwein/.test(c))return "meat";const names=(r?.ingredients||[]).map(x=>x.name.toLowerCase());if(names.some(x=>/hähnchen|pute|geflügel|truthahn/.test(x)))return "poultry";if(names.some(x=>/kabeljau|lachs|fisch/.test(x)))return "fish";return /fleisch|hack/.test(c)||names.some(x=>/rinderhack|schweinefilet|rindfleisch|hackfleisch/.test(x))?"meat":"other"}
  const cats=[["all","Alle Kategorien"],["veg","Vegetarisch / Vegan"],["poultry","Geflügel"],["meat","Fleisch"],["fish","Fisch"],["other","Sonstiges"]];
  const sorts=[["until","Richtdatum (früh zuerst)"],["new","Zuletzt eingefroren"],["old","Am längsten eingefroren"],["qty","Portionen (absteigend)"],["protein","Protein (absteigend)"],["kcal","Kalorien (aufsteigend)"],["name","Rezeptname A–Z"]];
  const defaults={availability:"available",quality:"all",category:"all",favorite:false,sort:"until",query:""};

@@ -16,9 +16,9 @@ const MealModel=(()=>{
   const qty=x=>Math.round(x*1000000)/1000000;
   const clampPort=x=>Math.max(1,Math.min(100,Math.round(Number(x)||1)));
   function initial(){
-    const recipes=DEFAULTS.flatMap(w=>w.recipes.map(r=>({...clone(r),note:'',rating:0,photo:'',original:true})));
+    const recipes=DEFAULTS.flatMap(w=>w.recipes.map(r=>({...clone(r),note:r.note||'',rating:r.rating??0,photo:r.photo||'',original:true})));
     const weeks=DEFAULTS.filter(w=>w.days.length&&w.recipes.length).map(w=>({id:'week-'+w.id,label:w.label,days:w.days.map(d=>d.id),batches:Object.fromEntries(w.recipes.map(r=>[r.id,r.portions])),note:w.cook.note}));
-    return {schema:2,stockHistory:[],recipes,weeks,activeWeek:weeks[0]?.id||'',runs:Object.fromEntries(weeks.map(w=>[w.id,freshRun()])),archives:[],stock:[],logs:[],favorites:{},steps:{},recipePortions:{},shopping:{},custom:{recipes:{},items:[]},preferences:{recipeScope:'all'}};
+    return {schema:2,catalogVersion:1,stockHistory:[],recipes,weeks,activeWeek:weeks[0]?.id||'',runs:Object.fromEntries(weeks.map(w=>[w.id,freshRun()])),archives:[],stock:[],logs:[],favorites:{},steps:{},recipePortions:{},shopping:{},custom:{recipes:{},items:[]},preferences:{recipeScope:'all'}};
   }
   const getRecipe=(s,id)=>s.recipes.find(r=>r.id===id);
   const plannedCount=(w,id)=>w.days.filter(x=>x===id).length;
@@ -121,8 +121,26 @@ const MealModel=(()=>{
       if(d){r.prepMinutes=d.prepMinutes;r.cookMinutes=d.cookMinutes;r.timeEstimated=true}
     }return s;
   }
-  function load(){try{const raw=localStorage.getItem(KEY);if(raw)return {state:refreshTimes(refreshTuna(validate(JSON.parse(raw)))),ok:true};const prev=localStorage.getItem(OLD);return {state:prev?migrate(JSON.parse(prev),localStorage.getItem(OLD+'-week')):initial(),ok:true}}catch(e){return {state:initial(),ok:false,error:'Gespeicherte Daten konnten nicht gelesen werden. Sie wurden nicht gelöscht.'}}}
+  function refreshCatalog(s){
+    if(s.catalogVersion===1)return s;
+    const defaults=DEFAULTS.flatMap(w=>w.recipes),newIds=new Set(['cheeseburger-one-pot','gnocchi-hack-auflauf','hackfleisch-wrap-spiesse','schupfnudel-hack-pfanne','pizza-muffins','cheeseburger-one-pot-rind']);
+    const sameIngredients=(a,b)=>a.length===b.length&&a.every((x,i)=>x.name===b[i].name&&x.qty===b[i].qty&&x.unit===b[i].unit);
+    for(const d of defaults){
+      const r=getRecipe(s,d.id);
+      if(!r){if(newIds.has(d.id)&&!s.recipes.some(x=>x.name.trim().toLocaleLowerCase('de-DE')===d.name.trim().toLocaleLowerCase('de-DE')))s.recipes.push({...clone(d),note:d.note||'',rating:0,photo:'',original:true});continue}
+      if(r.name!==d.name||r.portions!==d.portions||!sameIngredients(r.ingredients,d.ingredients)||JSON.stringify(r.steps)!==JSON.stringify(d.steps))continue;
+      r.tags=[...new Map([...(d.tags||[]),...(r.tags||[])].map(t=>[t.toLocaleLowerCase('de-DE'),t])).values()].slice(0,50);
+      if(r.cat==='Fleisch'||['Auflauf','Ofengericht','Pfannengericht','Snack'].includes(r.cat)&&newIds.has(d.id))r.cat=d.cat;
+      if(r.id==='cheeseburger-one-pot'){
+        if(r.prepMinutes==null&&r.cookMinutes==null){r.prepMinutes=d.prepMinutes;r.cookMinutes=d.cookMinutes;r.timeEstimated=true}
+        if(r.cost===d.cost&&r.ingredients.every(x=>x.cost==null))r.ingredients.forEach((x,i)=>x.cost=d.ingredients[i].cost);
+      }
+      if(newIds.has(r.id)&&d.extra===''&&r.extra&&d.note===r.extra){r.note=[r.note,r.extra].filter(Boolean).join('\n');r.extra=''}
+      if(d.note&&r.id==='cheeseburger-one-pot'&&!r.note?.includes('Zeitaufteilung und anteilige Zutatenpreise geschätzt.'))r.note=[r.note,'Zeitaufteilung und anteilige Zutatenpreise geschätzt.'].filter(Boolean).join('\n');
+    }s.catalogVersion=1;return s;
+  }
+  function load(){try{const raw=localStorage.getItem(KEY);if(raw)return {state:refreshCatalog(refreshTimes(refreshTuna(validate(JSON.parse(raw))))),ok:true};const prev=localStorage.getItem(OLD);return {state:prev?migrate(JSON.parse(prev),localStorage.getItem(OLD+'-week')):initial(),ok:true}}catch(e){return {state:initial(),ok:false,error:'Gespeicherte Daten konnten nicht gelesen werden. Sie wurden nicht gelöscht.'}}}
   const save=s=>{localStorage.setItem(KEY,JSON.stringify(s));return true};
-  function importBackup(b){if(b?.version===1&&b.state)return migrate(b.state,null);return refreshTimes(refreshTuna(validate(clone(b?.state??b))))}
+  function importBackup(b){if(b?.version===1&&b.state)return migrate(b.state,null);return refreshCatalog(refreshTimes(refreshTuna(validate(clone(b?.state??b)))))}
   return {KEY,DEFAULTS,DAYS,clone,uid,today,addMonths,str,qty,clampPort,initial,getRecipe,plannedCount,batchIds,batchCount,batchTotal,slots,weeks,week,run,servingCount,scaled,planCost,recipeCost,combine,shoppingItems,scope,checklist,itemKey,summary,snapshot,hasProgress,restart,deleteWeeks,labelFor,load,save,validate,importBackup,validId,number};
 })();

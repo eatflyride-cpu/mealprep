@@ -72,42 +72,50 @@ window.MEAL_DEFAULTS = [
           {
             "name": "Hähnchenhack",
             "qty": 600,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Nudeln (trocken)",
             "qty": 160,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Paprika",
             "qty": 300,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Zucchini",
             "qty": 300,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Passierte Tomaten",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Frischkäse light",
             "qty": 200,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Reibekäse light",
             "qty": 80,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Zwiebeln",
             "qty": 100,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           }
         ],
         "steps": [
@@ -123,7 +131,16 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche A",
         "prepMinutes": 15,
         "cookMinutes": 40,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Auflauf",
+          "Nudeln",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €"
+        ]
       },
       {
         "id": "0-B",
@@ -141,42 +158,50 @@ window.MEAL_DEFAULTS = [
           {
             "name": "Kartoffeln",
             "qty": 800,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Blattspinat (TK)",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Champignons",
             "qty": 300,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Hüttenkäse light",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Magerquark",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Feta light",
             "qty": 100,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Eier",
             "qty": 2,
-            "unit": "Stk"
+            "unit": "Stk",
+            "cost": null
           },
           {
             "name": "Zwiebeln",
             "qty": 100,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           }
         ],
         "steps": [
@@ -192,7 +217,17 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche A",
         "prepMinutes": 20,
         "cookMinutes": 40,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Auflauf",
+          "Kartoffeln",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -359,32 +394,38 @@ window.MEAL_DEFAULTS = [
           {
             "name": "Hähnchenbrust",
             "qty": 800,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Kartoffeln",
             "qty": 1000,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Paprika",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Zwiebeln",
             "qty": 200,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Skyr natur",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Gurke",
             "qty": 400,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           }
         ],
         "steps": [
@@ -400,7 +441,15 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche B",
         "prepMinutes": 15,
         "cookMinutes": 35,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Kartoffeln",
+          "Pfannengericht",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "0-D",
@@ -418,37 +467,44 @@ window.MEAL_DEFAULTS = [
           {
             "name": "Sojagranulat (trocken)",
             "qty": 200,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Kidneybohnen (abgetropft)",
             "qty": 240,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Bulgur (trocken)",
             "qty": 120,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Passierte Tomaten",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Paprika",
             "qty": 400,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Skyr natur",
             "qty": 400,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Zwiebeln",
             "qty": 150,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           }
         ],
         "steps": [
@@ -464,7 +520,18 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche B",
         "prepMinutes": 15,
         "cookMinutes": 30,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Pfannengericht",
+          "Tex-Mex",
+          "Bulgur",
+          "Soja",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -606,32 +673,38 @@ window.MEAL_DEFAULTS = [
           {
             "name": "Hähnchenbrust",
             "qty": 800,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Kichererbsen (abgetropft)",
             "qty": 240,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Couscous (trocken)",
             "qty": 160,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Kokosmilch light",
             "qty": 400,
-            "unit": "ml"
+            "unit": "ml",
+            "cost": null
           },
           {
             "name": "Gemüse (Karotten/Zucchini)",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Zwiebeln",
             "qty": 150,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           }
         ],
         "steps": [
@@ -647,7 +720,14 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche C",
         "prepMinutes": 15,
         "cookMinutes": 30,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Curry",
+          "Couscous",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "0-F",
@@ -665,37 +745,44 @@ window.MEAL_DEFAULTS = [
           {
             "name": "Gnocchi",
             "qty": 400,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Hüttenkäse light",
             "qty": 800,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Weiße Bohnen (abgetropft)",
             "qty": 240,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Champignons",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Passierte Tomaten",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Reibekäse light",
             "qty": 60,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Zwiebeln",
             "qty": 150,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           }
         ],
         "steps": [
@@ -711,7 +798,17 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche C",
         "prepMinutes": 15,
         "cookMinutes": 30,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Auflauf",
+          "Gnocchi",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -863,37 +960,44 @@ window.MEAL_DEFAULTS = [
           {
             "name": "Hähnchenhack",
             "qty": 600,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Tortillas (klein)",
             "qty": 150,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Kidneybohnen (abgetropft)",
             "qty": 240,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Passierte Tomaten",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Paprika",
             "qty": 500,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Zwiebeln",
             "qty": 100,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Reibekäse light",
             "qty": 100,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           }
         ],
         "steps": [
@@ -909,7 +1013,17 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche D",
         "prepMinutes": 15,
         "cookMinutes": 35,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Auflauf",
+          "Wraps",
+          "Tex-Mex",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €"
+        ]
       },
       {
         "id": "0-H",
@@ -927,37 +1041,44 @@ window.MEAL_DEFAULTS = [
           {
             "name": "Sojagranulat (trocken)",
             "qty": 200,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Paprika",
             "qty": 800,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Bulgur (trocken)",
             "qty": 100,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Hüttenkäse light",
             "qty": 600,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Passierte Tomaten",
             "qty": 600,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Feta light",
             "qty": 100,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           },
           {
             "name": "Zwiebeln",
             "qty": 150,
-            "unit": "g"
+            "unit": "g",
+            "cost": null
           }
         ],
         "steps": [
@@ -973,7 +1094,17 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche D",
         "prepMinutes": 20,
         "cookMinutes": 40,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Bulgur",
+          "Soja",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -1108,7 +1239,7 @@ window.MEAL_DEFAULTS = [
         "id": "1-A",
         "code": "A",
         "name": "Puten-Geschnetzeltes mit Pilzen und Spätzle",
-        "cat": "Fleisch",
+        "cat": "Mit Pute",
         "portions": 4,
         "kcal": 550.61,
         "protein": 61.644999999999996,
@@ -1202,7 +1333,15 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche E",
         "prepMinutes": 10,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Pfannengericht",
+          "Spätzle",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell"
+        ]
       },
       {
         "id": "1-B",
@@ -1314,7 +1453,18 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche E",
         "prepMinutes": 10,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Curry",
+          "Linsen",
+          "Tofu",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -1520,7 +1670,7 @@ window.MEAL_DEFAULTS = [
         "id": "1-C",
         "code": "C",
         "name": "Rinderhack-Kohl-Pfanne mit Kartoffeln",
-        "cat": "Fleisch",
+        "cat": "Mit Rind",
         "portions": 4,
         "kcal": 561.3199999999999,
         "protein": 50.980000000000004,
@@ -1620,7 +1770,14 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche F",
         "prepMinutes": 15,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Pfannengericht",
+          "Kartoffeln",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "1-D",
@@ -1720,7 +1877,16 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche F",
         "prepMinutes": 15,
         "cookMinutes": 35,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Kartoffeln",
+          "Frittata",
+          "High Protein",
+          "Einfrierbar",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -2020,7 +2186,14 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche G",
         "prepMinutes": 10,
         "cookMinutes": 30,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Bulgur",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "1-F",
@@ -2132,7 +2305,16 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche G",
         "prepMinutes": 15,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Gulasch",
+          "Nudeln",
+          "Seitan",
+          "High Protein",
+          "Einfrierbar",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -2344,7 +2526,7 @@ window.MEAL_DEFAULTS = [
         "id": "1-G",
         "code": "G",
         "name": "Hähnchen-Fajita-Bowl mit Quinoa",
-        "cat": "Fleisch",
+        "cat": "Mit Hähnchen",
         "portions": 4,
         "kcal": 573.87,
         "protein": 59.580000000000005,
@@ -2450,7 +2632,16 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche H",
         "prepMinutes": 15,
         "cookMinutes": 20,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Bowl",
+          "Quinoa",
+          "Tex-Mex",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell"
+        ]
       },
       {
         "id": "1-H",
@@ -2562,7 +2753,18 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche H",
         "prepMinutes": 20,
         "cookMinutes": 40,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Auflauf",
+          "Linsen",
+          "Kartoffeln",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -2792,7 +2994,7 @@ window.MEAL_DEFAULTS = [
         "id": "2-A",
         "code": "A",
         "name": "Hähnchen-Brokkoli-Wok mit Erdnusssauce",
-        "cat": "Fleisch",
+        "cat": "Mit Hähnchen",
         "portions": 4,
         "kcal": 549.07,
         "protein": 55.019999999999996,
@@ -2892,7 +3094,15 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche I",
         "prepMinutes": 10,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Wok",
+          "Reis",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell"
+        ]
       },
       {
         "id": "2-B",
@@ -2986,7 +3196,18 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche I",
         "prepMinutes": 10,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Pfannengericht",
+          "Kartoffeln",
+          "Tofu",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -3192,7 +3413,7 @@ window.MEAL_DEFAULTS = [
         "id": "2-C",
         "code": "C",
         "name": "Schweinefilet in Senfrahm mit Kartoffelstampf",
-        "cat": "Fleisch",
+        "cat": "Mit Schwein",
         "portions": 4,
         "kcal": 564.8699999999999,
         "protein": 55.934999999999995,
@@ -3298,7 +3519,14 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche J",
         "prepMinutes": 15,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Kartoffeln",
+          "Pfannengericht",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "2-D",
@@ -3410,7 +3638,16 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche J",
         "prepMinutes": 15,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Nudeln",
+          "Linsen",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -3728,7 +3965,14 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche K",
         "prepMinutes": 10,
         "cookMinutes": 35,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Süßkartoffeln",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "2-F",
@@ -3846,7 +4090,17 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche K",
         "prepMinutes": 10,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Couscous",
+          "Seitan",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -4046,7 +4300,7 @@ window.MEAL_DEFAULTS = [
         "id": "2-G",
         "code": "G",
         "name": "Puten-Chili mit Süßkartoffeln und schwarzen Bohnen",
-        "cat": "Fleisch",
+        "cat": "Mit Pute",
         "portions": 4,
         "kcal": 551.32,
         "protein": 54.690000000000005,
@@ -4152,7 +4406,15 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche L",
         "prepMinutes": 15,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Eintopf",
+          "Chili",
+          "Süßkartoffeln",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "2-H",
@@ -4264,7 +4526,18 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche L",
         "prepMinutes": 10,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Curry",
+          "Tofu",
+          "Kichererbsen",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -4462,7 +4735,7 @@ window.MEAL_DEFAULTS = [
         "id": "3-A",
         "code": "A",
         "name": "Hähnchen-Piccata mit Tomatenpasta",
-        "cat": "Fleisch",
+        "cat": "Mit Hähnchen",
         "portions": 4,
         "kcal": 571.01,
         "protein": 61.415000000000006,
@@ -4556,7 +4829,15 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche M",
         "prepMinutes": 10,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Nudeln",
+          "Pfannengericht",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell"
+        ]
       },
       {
         "id": "3-B",
@@ -4668,7 +4949,17 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche M",
         "prepMinutes": 15,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Eintopf",
+          "Linsen",
+          "Tofu",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -4872,7 +5163,7 @@ window.MEAL_DEFAULTS = [
         "id": "3-C",
         "code": "C",
         "name": "Rinderhackbällchen mit Kartoffel-Blumenkohl-Stampf",
-        "cat": "Fleisch",
+        "cat": "Mit Rind",
         "portions": 4,
         "kcal": 590.22,
         "protein": 48.209999999999994,
@@ -4984,7 +5275,14 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche N",
         "prepMinutes": 20,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Kartoffeln",
+          "Pfannengericht",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "3-D",
@@ -5090,7 +5388,18 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche N",
         "prepMinutes": 10,
         "cookMinutes": 20,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Wok",
+          "Nudeln",
+          "Tofu",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -5312,7 +5621,7 @@ window.MEAL_DEFAULTS = [
         "id": "3-E",
         "code": "E",
         "name": "Puten-Lauch-Käse-Suppe mit Kartoffeln",
-        "cat": "Fleisch",
+        "cat": "Mit Pute",
         "portions": 4,
         "kcal": 568.51,
         "protein": 57.57999999999999,
@@ -5412,7 +5721,16 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche O",
         "prepMinutes": 10,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Suppe",
+          "Kartoffeln",
+          "One Pot",
+          "High Protein",
+          "Einfrierbar",
+          "Schnell"
+        ]
       },
       {
         "id": "3-F",
@@ -5524,7 +5842,18 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche O",
         "prepMinutes": 20,
         "cookMinutes": 25,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Wraps",
+          "Tex-Mex",
+          "Soja",
+          "High Protein",
+          "Einfrierbar",
+          "Unter 3 €",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -5822,7 +6151,15 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche P",
         "prepMinutes": 20,
         "cookMinutes": 40,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Auflauf",
+          "Kartoffeln",
+          "High Protein",
+          "Einfrierbar"
+        ]
       },
       {
         "id": "3-H",
@@ -5922,7 +6259,17 @@ window.MEAL_DEFAULTS = [
         "weekLabel": "Woche P",
         "prepMinutes": 15,
         "cookMinutes": 35,
-        "timeEstimated": true
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Ofengericht",
+          "Auflauf",
+          "Kartoffeln",
+          "Seitan",
+          "High Protein",
+          "Einfrierbar",
+          "Vegetarisch"
+        ]
       }
     ],
     "cook": {
@@ -6030,5 +6377,594 @@ window.MEAL_DEFAULTS = [
       ]
     },
     "sourceMonth": 3
+  },
+  {
+    "id": 16,
+    "label": "Weitere Rezepte",
+    "days": [],
+    "reserve": [],
+    "recipes": [
+      {
+        "id": "cheeseburger-one-pot",
+        "name": "Cheeseburger One Pot",
+        "cat": "Mit Pute",
+        "portions": 5,
+        "kcal": 405,
+        "protein": 28.1,
+        "kh": null,
+        "fat": null,
+        "cost": 6.75,
+        "prepMinutes": 5,
+        "cookMinutes": 25,
+        "timeEstimated": true,
+        "tags": [
+          "One Pot",
+          "Mealprep",
+          "Nudeln",
+          "High Protein",
+          "Schnell",
+          "Unter 3 €",
+          "Unter 450 kcal"
+        ],
+        "ingredients": [
+          {
+            "name": "Putenhackfleisch",
+            "qty": 400,
+            "unit": "g",
+            "cost": 3.99
+          },
+          {
+            "name": "Senf",
+            "qty": 40,
+            "unit": "g",
+            "cost": 0.16
+          },
+          {
+            "name": "Tomatenmark",
+            "qty": 50,
+            "unit": "g",
+            "cost": 0.32
+          },
+          {
+            "name": "Gemüsebrühe",
+            "qty": 400,
+            "unit": "ml",
+            "cost": 0.15
+          },
+          {
+            "name": "leichte Sahne",
+            "qty": 200,
+            "unit": "ml",
+            "cost": 0.71
+          },
+          {
+            "name": "Nudeln (ungekocht)",
+            "qty": 250,
+            "unit": "g",
+            "cost": 0.5
+          },
+          {
+            "name": "leichter Streukäse",
+            "qty": 70,
+            "unit": "g",
+            "cost": 0.84
+          },
+          {
+            "name": "saure Gurken / Gewürzgurken",
+            "qty": 25,
+            "unit": "g",
+            "cost": 0.08
+          }
+        ],
+        "steps": [
+          "Das Hackfleisch in einer großen Pfanne oder in einem Topf krümelig anbraten.",
+          "Senf und Tomatenmark dazugeben und kurz mitrösten.",
+          "Mit Gemüsebrühe ablöschen und die leichte Sahne einrühren.",
+          "Die rohen Nudeln untermischen. Bei mittlerer Hitze etwa 15–20 Minuten köcheln lassen, dabei regelmäßig umrühren. Falls nötig, schluckweise Wasser ergänzen.",
+          "Hitze reduzieren und den Streukäse darübergeben. Die sauren Gurken in Scheiben schneiden und darauf verteilen.",
+          "Kurz ziehen lassen, bis der Käse geschmolzen ist. Anschließend servieren."
+        ],
+        "meta": "Cremige Cheeseburger-Nudeln mit Putenhack, Käse & Gewürzgurken · 15–20 Min. Köchelzeit",
+        "extra": "Wasser nach Bedarf",
+        "storage": "Rasch abkühlen, luftdicht im Kühlschrank aufbewahren und innerhalb von 2–3 Tagen verbrauchen. Beim Aufwärmen etwas Wasser zugeben.",
+        "allergens": "",
+        "note": "Konsistenz: Die Nudeln sollten überwiegend von der Flüssigkeit bedeckt sein. Bei Bedarf während des Garens Wasser nachgießen. Nährwerte: 405 kcal und 28,1 g Eiweiß je Portion sind Angaben aus dem Originalrezept; je nach Produkt können sie abweichen.\nZeitaufteilung und anteilige Zutatenpreise geschätzt.",
+        "rating": 0,
+        "photo": "",
+        "original": false
+      },
+      {
+        "id": "gnocchi-hack-auflauf",
+        "name": "Gnocchi-Auflauf mit Hack",
+        "cat": "Mit Rind",
+        "portions": 4,
+        "kcal": 455,
+        "protein": 38,
+        "kh": 52,
+        "fat": 9,
+        "cost": 10.89,
+        "prepMinutes": 10,
+        "cookMinutes": 30,
+        "timeEstimated": true,
+        "tags": [
+          "High Protein",
+          "Mealprep",
+          "Ofengericht",
+          "Auflauf",
+          "Gnocchi",
+          "Unter 3 €"
+        ],
+        "ingredients": [
+          {
+            "name": "Gnocchi (Kühlregal)",
+            "qty": 500,
+            "unit": "g",
+            "cost": 1.49
+          },
+          {
+            "name": "Rinderhack (mager)",
+            "qty": 400,
+            "unit": "g",
+            "cost": 5.49
+          },
+          {
+            "name": "Zwiebel",
+            "qty": 1,
+            "unit": "Stk",
+            "cost": 0.2
+          },
+          {
+            "name": "Passierte Tomaten",
+            "qty": 400,
+            "unit": "g",
+            "cost": 0.72
+          },
+          {
+            "name": "Rote Paprika",
+            "qty": 1,
+            "unit": "Stk",
+            "cost": 0.85
+          },
+          {
+            "name": "Skyr",
+            "qty": 150,
+            "unit": "g",
+            "cost": 0.45
+          },
+          {
+            "name": "Mozzarella light",
+            "qty": 125,
+            "unit": "g",
+            "cost": 1.19
+          },
+          {
+            "name": "Italienische Kräuter",
+            "qty": 2,
+            "unit": "TL",
+            "cost": 0.12
+          },
+          {
+            "name": "Salz",
+            "qty": 2,
+            "unit": "g",
+            "cost": 0.01
+          },
+          {
+            "name": "Pfeffer",
+            "qty": 1,
+            "unit": "g",
+            "cost": 0.04
+          },
+          {
+            "name": "Knoblauch",
+            "qty": 1,
+            "unit": "Zehe",
+            "cost": 0.08
+          },
+          {
+            "name": "Frische Kräuter",
+            "qty": 5,
+            "unit": "g",
+            "cost": 0.25
+          }
+        ],
+        "steps": [
+          "Hack mit gewürfelter Zwiebel und Paprika krümelig anbraten. Passierte Tomaten, Kräuter, Salz, Pfeffer und Knoblauch zugeben, 5 Minuten köcheln und Skyr unterrühren.",
+          "Gnocchi ungekocht unterheben und in eine Auflaufform (20 × 30 cm) geben.",
+          "Mozzarella darauf verteilen und bei 200 °C Ober-/Unterhitze 20–25 Minuten überbacken. Mit frischen Kräutern garnieren."
+        ],
+        "meta": "40 Min. (geschätzt)",
+        "extra": "",
+        "storage": "Nach dem Abkühlen im Kühlschrank aufbewahren und innerhalb von 2–3 Tagen verbrauchen.",
+        "allergens": "",
+        "note": "Nährwerte laut Vorlage; dort 35 Minuten angegeben. Zeitaufteilung, Preise und nicht bezifferte Gewürzmengen geschätzt.",
+        "rating": 0,
+        "photo": "",
+        "original": false
+      },
+      {
+        "id": "hackfleisch-wrap-spiesse",
+        "name": "Hackfleisch-Wrap-Spieße mit Gemüse",
+        "cat": "Mit Rind",
+        "portions": 3,
+        "kcal": 564,
+        "protein": 40,
+        "kh": 50,
+        "fat": 22,
+        "cost": 8.91,
+        "prepMinutes": 15,
+        "cookMinutes": 20,
+        "timeEstimated": true,
+        "tags": [
+          "High Protein",
+          "Mealprep",
+          "Wraps",
+          "Ofengericht",
+          "Schnell",
+          "Unter 3 €"
+        ],
+        "ingredients": [
+          {
+            "name": "Vollkorn-Wraps",
+            "qty": 4,
+            "unit": "Stk",
+            "cost": 1.32
+          },
+          {
+            "name": "Rinderhack (mager, ca. 5 % Fett)",
+            "qty": 400,
+            "unit": "g",
+            "cost": 5.49
+          },
+          {
+            "name": "Mozzarella",
+            "qty": 50,
+            "unit": "g",
+            "cost": 0.48
+          },
+          {
+            "name": "Gemüsemischung",
+            "qty": 450,
+            "unit": "g",
+            "cost": 1.35
+          },
+          {
+            "name": "Kokosöl",
+            "qty": 10,
+            "unit": "g",
+            "cost": 0.12
+          },
+          {
+            "name": "Gewürze nach Wahl",
+            "qty": 5,
+            "unit": "g",
+            "cost": 0.15
+          }
+        ],
+        "steps": [
+          "Wraps mit Hackfleisch bestreichen und würzen.",
+          "Einrollen, in Stücke schneiden und mit Spießen fixieren.",
+          "Auf ein Backblech legen und Mozzarella darüber verteilen.",
+          "Bei 180 °C Umluft etwa 20 Minuten backen, bis das Hack vollständig durchgegart ist.",
+          "Gemüse in Kokosöl anbraten, würzen und dazu servieren. Alternativ Pommes nach Packungsanleitung zubereiten."
+        ],
+        "meta": "35 Min. (geschätzt)",
+        "extra": "",
+        "storage": "Nach dem Abkühlen im Kühlschrank aufbewahren und innerhalb von 2–3 Tagen verbrauchen.",
+        "allergens": "",
+        "note": "Annahmen: 3 Portionen, 4 Wraps à ca. 62,5 g, mageres Rinderhack, 450 g Gemüse, 10 g Kokosöl. Nährwerte und Preise geschätzt; Pommes nicht eingerechnet.",
+        "rating": 0,
+        "photo": "",
+        "original": false
+      },
+      {
+        "id": "schupfnudel-hack-pfanne",
+        "name": "Schupfnudel-Hack-Pfanne",
+        "cat": "Mit Rind",
+        "portions": 4,
+        "kcal": 445,
+        "protein": 37,
+        "kh": 48,
+        "fat": 11,
+        "cost": 10.56,
+        "prepMinutes": 5,
+        "cookMinutes": 20,
+        "timeEstimated": true,
+        "tags": [
+          "High Protein",
+          "Mealprep",
+          "Pfannengericht",
+          "Schupfnudeln",
+          "Schnell",
+          "Unter 3 €",
+          "Unter 450 kcal"
+        ],
+        "ingredients": [
+          {
+            "name": "Schupfnudeln (Kühlregal)",
+            "qty": 500,
+            "unit": "g",
+            "cost": 1.69
+          },
+          {
+            "name": "Rinderhack (mager)",
+            "qty": 400,
+            "unit": "g",
+            "cost": 5.49
+          },
+          {
+            "name": "Paprika",
+            "qty": 1,
+            "unit": "Stk",
+            "cost": 0.85
+          },
+          {
+            "name": "Zwiebel",
+            "qty": 1,
+            "unit": "Stk",
+            "cost": 0.2
+          },
+          {
+            "name": "Passierte Tomaten",
+            "qty": 400,
+            "unit": "g",
+            "cost": 0.72
+          },
+          {
+            "name": "Skyr",
+            "qty": 150,
+            "unit": "g",
+            "cost": 0.45
+          },
+          {
+            "name": "Reibekäse light",
+            "qty": 80,
+            "unit": "g",
+            "cost": 0.88
+          },
+          {
+            "name": "Paprikapulver",
+            "qty": 1,
+            "unit": "EL",
+            "cost": 0.15
+          },
+          {
+            "name": "Salz",
+            "qty": 2,
+            "unit": "g",
+            "cost": 0.01
+          },
+          {
+            "name": "Pfeffer",
+            "qty": 1,
+            "unit": "g",
+            "cost": 0.04
+          },
+          {
+            "name": "Knoblauch",
+            "qty": 1,
+            "unit": "Zehe",
+            "cost": 0.08
+          }
+        ],
+        "steps": [
+          "Schupfnudeln in einer beschichteten Pfanne ohne Fett goldbraun anbraten und herausnehmen.",
+          "Hack krümelig anbraten, gewürfelte Zwiebel und Paprika mitbraten. Mit Paprikapulver, Knoblauch, Salz und Pfeffer würzen, passierte Tomaten dazugeben und 5 Minuten köcheln.",
+          "Pfanne vom Herd nehmen, Skyr unterrühren, Schupfnudeln zurückgeben, Käse darüber streuen und mit Deckel 3 Minuten schmelzen lassen."
+        ],
+        "meta": "25 Min. (geschätzt)",
+        "extra": "",
+        "storage": "Nach dem Abkühlen im Kühlschrank aufbewahren und innerhalb von 2–3 Tagen verbrauchen.",
+        "allergens": "",
+        "note": "Nährwerte laut Vorlage; dort 20 Minuten angegeben. Zeitaufteilung, Preise und nicht bezifferte Gewürzmengen geschätzt.",
+        "rating": 0,
+        "photo": "",
+        "original": false
+      },
+      {
+        "id": "pizza-muffins",
+        "name": "Pizza-Muffins",
+        "cat": "Mit Geflügel",
+        "portions": 12,
+        "kcal": 125,
+        "protein": 9,
+        "kh": 15,
+        "fat": 3,
+        "cost": 5.53,
+        "prepMinutes": 10,
+        "cookMinutes": 25,
+        "timeEstimated": true,
+        "tags": [
+          "Mealprep",
+          "Snack",
+          "Muffins",
+          "Ofengericht",
+          "High Protein",
+          "Schnell"
+        ],
+        "ingredients": [
+          {
+            "name": "Dinkelmehl",
+            "qty": 200,
+            "unit": "g",
+            "cost": 0.36
+          },
+          {
+            "name": "Skyr",
+            "qty": 250,
+            "unit": "g",
+            "cost": 0.75
+          },
+          {
+            "name": "Eier",
+            "qty": 2,
+            "unit": "Stk",
+            "cost": 0.6
+          },
+          {
+            "name": "Backpulver",
+            "qty": 2,
+            "unit": "TL",
+            "cost": 0.1
+          },
+          {
+            "name": "Geflügelsalami",
+            "qty": 80,
+            "unit": "g",
+            "cost": 1.35
+          },
+          {
+            "name": "Rote Paprika",
+            "qty": 1,
+            "unit": "Stk",
+            "cost": 0.85
+          },
+          {
+            "name": "Mais",
+            "qty": 100,
+            "unit": "g",
+            "cost": 0.45
+          },
+          {
+            "name": "Mozzarella light",
+            "qty": 100,
+            "unit": "g",
+            "cost": 0.95
+          },
+          {
+            "name": "Oregano",
+            "qty": 1,
+            "unit": "TL",
+            "cost": 0.05
+          },
+          {
+            "name": "Salz",
+            "qty": 0.5,
+            "unit": "TL",
+            "cost": 0.01
+          },
+          {
+            "name": "Pfeffer",
+            "qty": 1,
+            "unit": "g",
+            "cost": 0.04
+          },
+          {
+            "name": "Öl zum Einfetten",
+            "qty": 5,
+            "unit": "g",
+            "cost": 0.02
+          }
+        ],
+        "steps": [
+          "Skyr, Eier, Oregano, Salz und Pfeffer verrühren, Mehl und Backpulver unterheben.",
+          "Salami und Paprika würfeln und mit Mais und der Hälfte des Käses unter den Teig heben.",
+          "In ein gefettetes Muffinblech mit 12 Mulden füllen, mit restlichem Käse bestreuen und bei 180 °C Ober-/Unterhitze 22–25 Minuten goldbraun backen."
+        ],
+        "meta": "35 Min. (geschätzt)",
+        "extra": "",
+        "storage": "Nach dem Abkühlen im Kühlschrank aufbewahren und innerhalb von 2–3 Tagen verbrauchen.",
+        "allergens": "",
+        "note": "Nährwerte laut Vorlage pro Muffin. Preise, Zeitaufteilung und nicht bezifferte Mengen geschätzt.",
+        "rating": 0,
+        "photo": "",
+        "original": false
+      },
+      {
+        "id": "cheeseburger-one-pot-rind",
+        "name": "Cheeseburger One Pot mit Rind",
+        "cat": "Mit Rind",
+        "portions": 5,
+        "kcal": 389,
+        "protein": 29.6,
+        "kh": 39.2,
+        "fat": 11.4,
+        "cost": 7.73,
+        "prepMinutes": 5,
+        "cookMinutes": 25,
+        "timeEstimated": true,
+        "tags": [
+          "One Pot",
+          "Mealprep",
+          "Nudeln",
+          "High Protein",
+          "Schnell",
+          "Unter 3 €",
+          "Unter 450 kcal"
+        ],
+        "ingredients": [
+          {
+            "name": "Rinderhack (mager, 5 % Fett)",
+            "qty": 400,
+            "unit": "g",
+            "cost": 5.49
+          },
+          {
+            "name": "Senf",
+            "qty": 40,
+            "unit": "g",
+            "cost": 0.12
+          },
+          {
+            "name": "Tomatenmark",
+            "qty": 50,
+            "unit": "g",
+            "cost": 0.25
+          },
+          {
+            "name": "Gemüsebrühe",
+            "qty": 400,
+            "unit": "ml",
+            "cost": 0.15
+          },
+          {
+            "name": "leichte Sahne",
+            "qty": 200,
+            "unit": "ml",
+            "cost": 0.79
+          },
+          {
+            "name": "Nudeln (ungekocht)",
+            "qty": 250,
+            "unit": "g",
+            "cost": 0.3
+          },
+          {
+            "name": "leichter Streukäse",
+            "qty": 70,
+            "unit": "g",
+            "cost": 0.55
+          },
+          {
+            "name": "saure Gurken / Gewürzgurken",
+            "qty": 25,
+            "unit": "g",
+            "cost": 0.08
+          }
+        ],
+        "steps": [
+          "Das Hackfleisch in einer großen Pfanne oder in einem Topf krümelig anbraten.",
+          "Senf und Tomatenmark dazugeben und kurz mitrösten.",
+          "Mit Gemüsebrühe ablöschen und die leichte Sahne einrühren.",
+          "Die rohen Nudeln untermischen. Bei mittlerer Hitze etwa 15–20 Minuten köcheln lassen, dabei regelmäßig umrühren. Falls nötig, schluckweise Wasser ergänzen.",
+          "Hitze reduzieren und den Streukäse darübergeben. Die sauren Gurken in Scheiben schneiden und darauf verteilen.",
+          "Kurz ziehen lassen, bis der Käse geschmolzen ist. Anschließend servieren."
+        ],
+        "meta": "Cremige Cheeseburger-Nudeln mit magerem Rinderhack, Käse und Gewürzgurken · ca. 30 Min.",
+        "extra": "Wasser nach Bedarf",
+        "storage": "Rasch abkühlen, luftdicht im Kühlschrank aufbewahren und innerhalb von 2–3 Tagen verbrauchen. Beim Aufwärmen etwas Wasser zugeben.",
+        "allergens": "Gluten, Milch, Senf; Gemüsebrühe ggf. Sellerie (Etikett prüfen).",
+        "note": "Nährwerte neu geschätzt anhand typischer Produktwerte für mageres Rinderhack (5 % Fett), leichte Sahne (10 % Fett), trockene Nudeln und leichten Streukäse. Preise sind anteilige Eigenmarkenschätzungen, keine verifizierten Ladenpreise. Bei Bedarf Wasser ergänzen.",
+        "rating": 0,
+        "photo": "",
+        "original": false
+      }
+    ],
+    "cook": {
+      "note": "",
+      "ids": []
+    },
+    "shop": [],
+    "sourceMonth": 0
   }
 ];
