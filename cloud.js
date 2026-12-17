@@ -235,5 +235,38 @@
  if(storageOK&&!new URLSearchParams(location.search).has('code')&&!location.hash.includes('access_token')&&!location.search.includes('error')&&!location.hash.includes('error')){
    try{session=savedSession();if(session)run(()=>sync())}catch{clear()}
  }
+ // Household mode has its own server records and never persists a shared state to M.KEY.
+ window.houseApi={
+   user:()=>session?.user?.id,
+   rpc:async(op,args,uid)=>{
+     const send=async()=>{
+       if(!session||!uid||session.user.id!==uid||savedSession()?.user.id!==uid)throw Error('Anmeldung erforderlich');
+       if(session.expires<Date.now()+90000)await refresh();
+       return api('/rest/v1/rpc/mp_household','POST',{op,args});
+     };
+     return navigator.locks?navigator.locks.request(M.KEY+'-lock',send):send();
+   },
+   watch:(id,notify,live)=>{
+     const socket=new WebSocket(base.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(apikey)+'&vsn=1.0.0');
+     const topic='realtime:house-'+id;
+     let ref=0,token=session.access_token;
+     const send=(topic,event,payload)=>socket.send(JSON.stringify({topic,event,payload,ref:String(++ref)}));
+     socket.onopen=()=>send(topic,'phx_join',{access_token:token,config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'UPDATE',schema:'public',table:'mp_house_signal',filter:'gid=eq.'+id}]}});
+     socket.onmessage=e=>{
+       const m=JSON.parse(e.data);
+       if(m.event==='postgres_changes')notify();
+       if(m.event==='system'&&m.payload?.extension==='postgres_changes')live(m.payload.status==='ok');
+       if(['phx_error','phx_close'].includes(m.event))socket.close();
+     };
+     const beat=setInterval(()=>{
+       if(socket.readyState!==1)return;
+       if(!session){socket.close();return}
+       if(token!==session.access_token){token=session.access_token;send(topic,'access_token',{access_token:token})}
+       send('phoenix','heartbeat',{});
+     },22000);
+     socket.onclose=()=>{clearInterval(beat);live(false)};
+     return ()=>{clearInterval(beat);socket.onclose=null;socket.onmessage=null;socket.close()};
+   }
+ };
  finishLogin();
 })();

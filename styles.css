@@ -44,3 +44,27 @@
 .nutgrid input{margin-top:4px;padding:9px}
 .nutrow button{margin-bottom:10px}
 #recipeForm input[readonly]{color:var(--accent)}
+
+#house{margin:auto;padding:0 16px 30px;width:min(100%,720px);height:94dvh;max-height:94dvh;max-width:100%;overflow:auto;overscroll-behavior:contain;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow-wrap:anywhere}
+#house::backdrop{background:#040905dc}
+#house header{position:sticky;top:0;background:var(--bg);z-index:2;padding:12px 0 6px}
+#house button,#house form{margin:3px 4px 5px 0}
+#house .hTabs{display:flex;flex-wrap:wrap;gap:3px}
+#house .hTabs button{font-size:.87rem;padding:8px 10px}
+#house .hName{padding:6px 0;background:none;color:var(--accent);border:0;font-size:1.13rem;text-align:left;overflow-wrap:anywhere}
+#house .hGroup{display:block;width:100%;text-align:left;color:var(--accent)}
+#house .hLine{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+#house .hText{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;background:none;border:0;padding:8px}
+#house .hPick{display:flex;align-items:center;padding:8px 0;gap:10px}
+#house .hPick input{width:22px;height:22px;accent-color:var(--accent)}
+#house .danger{color:var(--danger)}
+#house .hCode{font-family:monospace;color:var(--accent);user-select:all}
+#house .card{margin:12px 0}
+#house h3{margin:0 0 7px}
+#house select,#house button{max-width:100%}
+#house textarea{min-height:96px}
+#hLive{color:var(--accent)}
+#hMsg:not(:empty){position:sticky;bottom:0;background:var(--panel2);color:var(--amber);padding:10px;border-radius:12px;z-index:3}
+#houseOpen{width:100%;margin-bottom:12px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+#houseOpen small{font-weight:500;color:var(--muted)}
+@media(max-width:520px){#house{height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:env(safe-area-inset-top) 12px calc(24px + env(safe-area-inset-bottom))}}
