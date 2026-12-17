@@ -6,7 +6,7 @@
  dlg.innerHTML='<header><div class="row between"><button data-h="exit" class="ghost">‹ Privat</button><strong>Haushalte</strong><small id="hLive"></small></div><div id="hNav"></div></header><div id="hMsg" role="status"></div><div id="hContent"></div>';
  const el=id=>dlg.querySelector('#'+id),view=el('hContent'),nav=el('hNav'),msg=el('hMsg');
  let group=null,groups=[],uid,section='shopping',week='A',busy=false,reading=false,again=false,stop=null,live=false,editing=false,invite='',generation=0;
- const categories={shopping:'Einkauf',plan:'Wochenplan',recipe:'Rezepte',stock:'Vorrat',people:'Mitglieder'};
+ const categories={shopping:'Einkauf',plan:'Wochenplan',recipe:'Rezepte',stock:'Vorrat',people:'Mitglieder',foods:'Zutaten',log:'Aktivität'};
  const codeKey='mp-house-pending';
  let pending='';
  const hash=new URLSearchParams(location.hash.slice(1)).get('haushalt');
@@ -103,21 +103,52 @@
  async function reload(){
    group=await rpc('read');if(!group.inviteUntil)invite='';editing=false;draw();
  }
+ const shared=()=>group.settings?.foods||{};
+ const manager=()=>group.admin||group.level==='admin';
+ const roles={read:'Lesen',edit:'Bearbeiten',admin:'Admin'};
+ const numberField=(key,title,val,required=false)=>input(key,title,val,'type="number" step="any" min="0" max="1000000" inputmode="decimal" '+(required?'required':''));
+ function summaryFood(r){
+   const z=FoodCatalog.quote(r,r.portions,shared()),m=FoodCatalog.houseMacros(r,shared());
+   return empty((z.ok?money(z.used/r.portions)+' je Portion':z.missing.length+' fehlende Preise')+' · '+(m?m[0]+' kcal · '+m[1]+' g Protein · '+m[2]+' g KH · '+m[3]+' g Fett':'Nährwerte unvollständig'));
+ }
+ function pantry(){
+   const list=Object.entries(shared());
+   return '<h2>Haushaltszutaten</h2>'+empty('Hier gepflegte Packungen gelten für alle im Haushalt. Ohne eigene Werte gilt der globale Katalog.')+
+   (group.level==='read'?'':B('food','+ Zutat','','primary'))+list.map(([k,z])=>card(k.split('|')[0],empty(money(z.eur)+' / '+count(z.qty)+' '+k.split('|')[1])+(group.level==='read'?'':B('food','Ändern',k)+B('unfood','Entfernen',k)))).join('');
+ }
+ function historyView(){
+   const titles={write:'Eintrag geändert',permission:'Rolle',budget:'Budget',food:'Zutat',unfood:'Zutat entfernt',transfer:'Leitung übertragen',remove:'Mitglied entfernt',join:'Beitritt',create:'Haushalt erstellt',invite:'Einladung',nick:'Anzeigename',leave:'Austritt',revoke:'Einladung widerrufen',rename:'Umbenannt'};
+   return '<h2>Letzte Änderungen</h2>'+(group.settings?.history||[]).map(x=>card(x.who+' · '+(titles[x.op]||x.op),empty(new Date(x.at).toLocaleString('de-DE')+' '+String(x.info||'').replace(/^shopping /,'Einkauf ').replace(/^recipe /,'Rezept ').replace(/^stock /,'Vorrat ').replace(/^plan /,'Plan ')))).join('')||empty('Keine Änderungen');
+ }
+ function spending(){
+   const rows=FoodCatalog.market(all('shopping').map(x=>x.body),{},shared()),limit=group.settings?.budget;
+   const sum=rows.reduce((t,x)=>t+(x.cost||0),0);
+   return card('Budget der aktuellen Liste',empty(FoodCatalog.sums(rows)+(limit!=null?' · '+money(limit)+' Budget · '+(limit>=sum?money(limit-sum)+' übrig':money(sum-limit)+' darüber'):''))+empty('Inklusive abgehakter Artikel bis zum Entfernen. Preise sind Richtwerte.')+
+     (manager()?'<details><summary>Budget ändern</summary>'+form('budget',numberField('amount','Euro · leer zum Entfernen',limit??''),'Budget speichern')+'</details>':'')+
+     (rows.length?'<details><summary>Packungen prüfen</summary>'+rows.map(r=>empty(FoodCatalog.shoppingLine(r)+(r.pack?' · '+money(r.cost):' · Preis fehlt'))).join('')+'</details>':''));
+ }
+ function personFields(b){
+   return '<details '+(b.split?'open':'')+'><summary>Portionen aufteilen</summary>'+empty('Wenn ausgefüllt, ersetzt die Summe die Gesamtmenge.')+group.members.map(m=>numberField('member_'+m.id,m.name,b.split?.[m.id]??'')).join('')+'</details>';
+ }
  function draw(){
    editing=false;
    nav.innerHTML='<div class="row between">'+B('list',group.name+' ▾','','hName')+B('reload','Aktualisieren','','ghost small')+'</div><div class="hTabs">'+Object.entries(categories).map(([k,v])=>B('tab',v,k,section===k?'primary':'ghost')).join('')+'</div>';
-   const renderers={shopping,plan,recipe:recipes,stock,people};
+   const renderers={shopping,plan,recipe:recipes,stock,people,foods:pantry,log:historyView};
    view.innerHTML=renderers[section]();
+   if(group.level==='read'){
+     view.insertAdjacentHTML('afterbegin',empty('Nur Leserechte'));
+     view.querySelectorAll('[data-h]').forEach(t=>{if(['edit','take','tick'].includes(t.dataset.h))t.disabled=true;else if(['new','drop','clean','share','cart'].includes(t.dataset.h))t.hidden=true});
+   }
  }
  function people(){
    const me=group.members.find(x=>x.self);
-   return '<h2>Mitglieder · '+group.members.length+'</h2>'+group.members.map(x=>card(x.name+(x.self?' (du)':'')+(x.admin?' · Admin':''),group.admin&&!x.self?B('transfer','Leitung übertragen',x.id)+B('remove','Entfernen',x.id,'danger'):'')).join('')+
+   return '<h2>Mitglieder · '+group.members.length+'</h2>'+group.members.map(x=>card(x.name+(x.self?' (du)':'')+(x.admin?' · Leitung':' · '+(roles[x.level]||'Bearbeiten')),group.admin&&!x.self?form('permission',select('level','Rolle',Object.entries(roles),x.level||'edit'),'Rolle speichern',x.id)+B('transfer','Leitung übertragen',x.id)+B('remove','Entfernen',x.id,'danger'):'')).join('')+
      form('nick',input('nick','Dein Anzeigename',me.name,'required maxlength="50"'),'Namen speichern')+
-     (group.admin?card('Einladung',empty('Einmalig für 24 Stunden. Ein neuer Code ersetzt den vorherigen.')+
+     (manager()?card('Einladung',empty('Einmalig für 24 Stunden. Ein neuer Code ersetzt den vorherigen.')+
        (invite?'<p class="hCode">'+esc(invite)+'</p>'+B('link','Link kopieren')+B('code','Code kopieren'):'')+
        (group.inviteUntil?empty('Gültig bis '+new Date(group.inviteUntil).toLocaleString('de-DE'))+B('revoke','Widerrufen'):'')+B('invite','Neuer Code','','primary'))+
        form('rename',input('title','Name des Haushalts',group.name,'required maxlength="60"'),'Umbenennen')+
-       empty('Zum Austreten zuerst die Leitung übertragen.')+B('delete','Haushalt löschen','','danger'):B('leave','Haushalt verlassen','','danger'));
+       (group.admin?empty('Zum Austreten zuerst die Leitung übertragen.')+B('delete','Haushalt löschen','','danger'):B('leave','Haushalt verlassen','','danger')):B('leave','Haushalt verlassen','','danger'));
  }
  function line(x){
    const b=x.body;
@@ -127,7 +158,7 @@
  }
  function shopping(){
    const list=all('shopping'),done=list.filter(x=>x.body.done);
-   return '<h2>Einkauf · '+(list.length-done.length)+' offen</h2>'+B('new','+ Artikel','shopping','primary')+B('copy','Offene kopieren')+
+   return spending()+'<h2>Einkauf · '+(list.length-done.length)+' offen</h2>'+B('new','+ Artikel','shopping','primary')+B('copy','Offene kopieren')+
      (list.length?list.sort((a,b)=>Number(a.body.done)-Number(b.body.done)).map(line).join(''):empty('Füge einen Artikel hinzu oder übernimm Zutaten aus dem Wochenplan.'))+
      (done.length?B('clean','Erledigte entfernen'):'');
  }
@@ -141,11 +172,11 @@
    return '<div class="hTabs">'+weeks.map(w=>B('week','Woche '+w,w,week===w?'primary':'ghost')).join('')+B('addWeek','+ Woche')+'</div>'+
     (all('recipe').length?B('new','+ Gericht','plan','primary'):B('tab','Zuerst ein Rezept teilen','recipe','primary'))+
     (plans().length?B('cart','Zutaten zum Einkauf'):'')+
-    M.DAYS.map((day,i)=>card(day,plans().filter(x=>x.body.day===i).map(x=>'<div class="hLine">'+B('edit',caption(x)+' · '+x.body.qty+' Port.',x.id,'hText')+B('detail','Rezept',x.body.recipe)+B('drop','×',x.id)+'</div>').join('')||empty('Frei'))).join('');
+    M.DAYS.map((day,i)=>card(day,plans().filter(x=>x.body.day===i).map(x=>'<div class="hLine">'+B('edit',caption(x)+' · '+x.body.qty+' Port.'+(x.body.split?' · '+group.members.filter(m=>x.body.split[m.id]).map(m=>m.name+' '+x.body.split[m.id]).join(', '):''),x.id,'hText')+B('detail','Rezept',x.body.recipe)+B('drop','×',x.id)+'</div>').join('')||empty('Frei'))).join('');
  }
  function recipes(){
    return '<h2>Gemeinsame Rezepte</h2>'+B('share','Aus Privat teilen','','primary')+B('new','+ Rezept','recipe')+
-     all('recipe').map(x=>card(x.body.name,empty(x.body.portions+' Portionen · '+x.body.ingredients.length+' Zutaten')+B('detail','Ansehen',x.id)+B('edit','Bearbeiten',x.id)+B('drop','Löschen',x.id))).join('');
+     all('recipe').map(x=>card(x.body.name,summaryFood(x.body)+empty(x.body.portions+' Portionen · '+x.body.ingredients.length+' Zutaten')+B('detail','Ansehen',x.id)+B('edit','Bearbeiten',x.id)+B('drop','Löschen',x.id))).join('');
  }
  function editor(title,body){
    editing=true;nav.innerHTML=B('back','‹ Zurück');
@@ -157,14 +188,14 @@
     area('ingredients','Je Zeile Menge | Einheit | Zutat',(b.ingredients||[]).map(x=>[x.qty,x.unit,x.name].join(' | ')).join('\n'))+
     empty('Beispiel 250 | g | Skyr')+area('steps','Ein Schritt pro Zeile',(b.steps||[]).join('\n'))+
     '<label>Weitere Zutaten und Gewürze<textarea name="extra" maxlength="4000">'+esc(b.extra||'')+'</textarea></label>'+
-    empty('Alle Mitglieder können diese Kopie bearbeiten. Das private Original bleibt unverändert.'),'Gemeinsam speichern',id));
+    empty('Mitglieder mit Schreibrechten können diese Kopie bearbeiten. Das private Original bleibt unverändert.'),'Gemeinsam speichern',id));
  }
  function edit(kind,x){
    const b=x?.body||{};
    if(kind==='recipe')return recipeEditor(b,x?.id);
    if(kind==='plan'){
      editor('Woche '+(b.week||week),form(kind,select('day','Tag',M.DAYS.map((d,i)=>[String(i),d]),String(b.day??0))+
-       select('recipe','Gericht',all('recipe').map(t=>[t.id,t.body.name]),b.recipe)+qty(b.qty,true),'Einplanen',x?.id));return;
+       select('recipe','Gericht',all('recipe').map(t=>[t.id,t.body.name]),b.recipe)+qty(b.qty,true)+personFields(b),'Einplanen',x?.id));return;
    }
    const stock=kind==='stock';
    editor(stock?'Gefrierschrank':'Einkaufsartikel',form(kind,input('name',stock?'Gericht':'Artikel',b.name,'required maxlength="200"')+
@@ -195,6 +226,18 @@
  let cartItems=[];
  async function submit(f){
    const data=new FormData(f),v=Object.fromEntries(data),action=f.dataset.task,id=f.dataset.id,x=id?get(id):null;
+   if(action==='permission'||action==='budget'||action==='food'){
+     const args={rev:group.rev};
+     if(action==='permission')Object.assign(args,{id,level:v.level});
+     if(action==='budget')args.amount=v.amount===''?null:Number(v.amount);
+     if(action==='food'){
+       args.key=MealNutrition.normal(v.title)+'|'+v.unit;
+       const values=['kcal','protein','kh','fat'].map(k=>v[k]).filter(t=>t!=='').map(Number);
+       if(values.length&&values.length!==4)throw Error('Alle vier Nährwerte angeben');
+       args.food={qty:+v.qty,eur:+v.eur,values};
+     }
+     await rpc(action,args);return reload();
+   }
    if(action==='join'||action==='create'){
      const args={title:v.title,nick:v.nick};
      if(action==='join'){
@@ -223,6 +266,8 @@
      if(!body.steps.length)throw Error('Bitte Kochschritte ergänzen.');
    }else if(action==='plan'){
      body={name:get(v.recipe).body.name,week:x?.body.week||week,day:Number(v.day),recipe:v.recipe,qty:Number(v.qty)};
+     const split=Object.fromEntries(group.members.map(m=>[m.id,Number(v['member_'+m.id])]).filter(([,q])=>q>0));
+     if(Object.keys(split).length){body.split=split;body.qty=Object.values(split).reduce((a,b)=>a+b,0)}
    }else if(action==='shopping'||action==='stock'){
      body={name:v.name.trim(),qty:Number(v.qty),unit:v.unit?.trim()||'Port.',done:x?.body.done||false,date:v.date||''};
    }else return;
@@ -230,6 +275,11 @@
    await write([x?change(x,body):{kind:action,body}]);await reload();
  }
  async function click(action,id){
+   if(action==='food'){
+     const [title,u]=id.split('|'),z=shared()[id]||{};
+     return editor('Haushaltszutat',form('food',input('title','Zutatenname',title||'','required maxlength="100" '+(id?'readonly':''))+select('unit','Einheit',Object.keys(MealNutrition.units).filter(k=>!id||k===u).map(k=>[k,k]),u||'g')+numberField('qty','Packungsinhalt',z.qty||'',true)+numberField('eur','Preis in €',z.eur??'',true)+empty('Optional je 100 g, 100 ml oder je Einheit')+['kcal','protein','kh','fat'].map((k,i)=>numberField(k,['kcal','Protein','KH','Fett'][i],z.values?.[i]??'')).join(''),'Für Haushalt speichern'));
+   }
+   if(action==='unfood'){if(confirm('Haushaltswert entfernen?')){await rpc(action,{key:id,rev:group.rev});return reload()}return}
    if(action==='exit'){if(!editing||confirm('Eingaben verwerfen?'))leaveUI();return}
    if(action==='login'){halt();dlg.close();window.openMealCloud();return}
    if(action==='list')return home();
@@ -253,7 +303,7 @@
      const result=await rpc(action);invite=result.code||'';return reload();
    }
    if(action==='link'||action==='code'||action==='copy'){
-     const value=action==='copy'?all('shopping').filter(x=>!x.body.done).map(x=>count(x.body.qty)+' '+x.body.unit+' '+x.body.name).join('\n'):action==='link'?new URL('./',location.href).href+'#haushalt='+invite:invite;
+     const value=action==='copy'?FoodCatalog.market(all('shopping').filter(x=>!x.body.done).map(x=>x.body),{},shared()).map(FoodCatalog.shoppingLine).join('\n'):action==='link'?new URL('./',location.href).href+'#haushalt='+invite:invite;
      if(!value)throw Error('Keine offenen Artikel.');
      try{await navigator.clipboard.writeText(value);msg.textContent='Kopiert.'}catch{prompt('Zum Kopieren',value)}
      return;
@@ -274,7 +324,7 @@
    const x=get(id),b=x?.body;
    if(!x)return;
    if(action==='edit')return edit(x.kind,x);
-   if(action==='detail')return editor(b.name,card('Zutaten für '+b.portions+' Portionen',b.ingredients.map(i=>'<p>'+esc(count(i.qty)+' '+i.unit+' '+i.name)+'</p>').join('')+empty(b.extra||''))+card('Zubereitung','<ol>'+b.steps.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ol>'));
+   if(action==='detail')return editor(b.name,summaryFood(b)+card('Zutaten für '+b.portions+' Portionen',b.ingredients.map(i=>'<p>'+esc(count(i.qty)+' '+i.unit+' '+i.name)+'</p>').join('')+empty(b.extra||''))+card('Zubereitung','<ol>'+b.steps.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ol>'));
    if(action==='drop'||action==='take'&&b.qty<=1){
      if(!confirm(caption(x)+' aus diesem Bereich entfernen?'))return;
      await write([{id,rev:x.rev,kind:x.kind,drop:true}]);

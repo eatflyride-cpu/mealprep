@@ -1,0 +1,29 @@
+name: Verify v4
+on:
+  push:
+    branches: [verify-meals-45*]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: PGPASSWORD=local_ci_only psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/household.sql
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright && python -m playwright install chromium
+      - run: python tests/mobile.py
