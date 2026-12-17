@@ -1,4 +1,4 @@
-# Mealprep 3.2.1
+# Mealprep 4.0
 
 ## Bereitstellung auf GitHub Pages
 Die Dateien aus diesem Ordner (inklusive assets/) in das bestehende Repository übernehmen. index.html muss im Hauptordner liegen. Die bisherige Pages-Konfiguration bleibt bestehen. Kein Server, Konto oder externer Dienst nötig. Der Service Worker und das App-Manifest funktionieren über HTTPS (oder localhost), nicht bei direktem Öffnen von file://.
@@ -46,3 +46,11 @@ Unter Haushalte mit Google anmelden, einen Anzeigenamen vergeben und einen Haush
 
 ### Datenbank
 Für den Betrieb muss die Migration [20261217000100_mealprep_households.sql](supabase/migrations/20261217000100_mealprep_households.sql) in Supabase angewendet sein. Die private Tabelle mealprep_data wird nicht geändert. Die RPC mp_household prüft Mitgliedschaft, Rollen und Revisionen in der Datenbank. Die Realtime-Tabelle enthält nur Änderungsnummern und Haushalts-IDs. Keine geheimen Schlüssel in den Browser eintragen.
+
+## Rezeptdatenbank ab 4.0
+
+Rezepte → Katalog öffnet die Standardrezepte und die Nährwertsuche. „Als Kopie bearbeiten“ legt beim Speichern ein eigenes Rezept an. Ohne Anmeldung sind die mitgelieferten Daten oder die zuletzt geladenen Katalogdaten verfügbar. Bei einer Anmeldung aktualisiert die App den lokalen Katalog aus Supabase. Das geschieht unabhängig von der Wahl des persönlichen Startstands.
+
+Die Migration 20261217103917 legt mp_food an. Standardwerte, persönliche und geteilte Rezepte sind getrennt. Nur die öffentlichen RPCs dürfen aus der App auf die privaten Tabellen zugreifen. mp4_catalog liefert ausschließlich Standarddaten. mp4_read rekonstruiert die eigenen Rezepte. mp4_save prüft die Revision des Gesamtstands und übernimmt geänderte Rezepte sowie die Reihenfolge. Die übrigen privaten Daten werden weiterhin als Block übertragen. Der erste Upload nutzt das bisherige Format.
+
+Die bisherige Tabelle mealprep_data enthält weiterhin eine vollständige kompatible Kopie. Trigger halten die Tabellen bei Schreibvorgängen älterer Clients und bei Haushaltsänderungen aktuell. Die Haushaltsansicht liest über mp_household. Änderungen von Packungswerten bleiben positionsbezogen. Die Migration prüft vor Abschluss die Gleichheit der privaten Rezeptlisten. Ein Versionskonflikt zwischen zwei Geräten erfordert weiterhin die Auswahl eines vollständigen Stands.

@@ -62,7 +62,8 @@
  const snapshotQuery=()=>'?category=eq.settings&item_id=eq.snapshot-v3&user_id=eq.'+session.user.id;
  async function read(){
    row=undefined;
-   const [r]=await api(table+snapshotQuery());
+   const r=await api('/rest/v1/rpc/mp4_read','POST',{});
+   if(Array.isArray(r))throw Error('Unerwartetes Datenformat. Bitte neu laden.');
    if(r){if(r.deleted_at||r.user_id!==session.user.id)throw Error('Stand nicht verfügbar.');M.importBackup(r.data)}
    row=r||null;
  }
@@ -170,16 +171,32 @@
      current();
      if(raw()!==value)return 'Lokaler Stand geändert. Bitte erneut wählen.';
    }
-   const [saved]=row?await api(table+snapshotQuery()+'&revision=eq.'+row.revision+'&updated_at=eq.'+encodeURIComponent(row.updated_at),'PATCH',{data}):
-     await api(table,'POST',{category:'settings',item_id:'snapshot-v3',data});
+   let saved;
+   if(row){
+     const result=await api('/rest/v1/rpc/mp4_save','POST',recipeDelta(data,row));
+     if(result?.revision&&result.user_id===session.user.id)saved={...result,data};
+   }else{
+     [saved]=await api(table,'POST',{category:'settings',item_id:'snapshot-v3',data});
+   }
    if(!saved||version(saved)===version(previous)){row=undefined;throw Error('Cloud-Version prüfen. Abgleich wird wiederholt.')}
    row=saved;
    return mark(value,digest);
  }
- let startValue;
+ let startValue,catalogLoaded=false,retryCatalog=0;
+ function recipeDelta(data,prior){
+   const {recipes,...other_data}=data;
+   const previous=new Map(prior.data.recipes.map(r=>[r.id,r]));
+   const stable=obj=>JSON.stringify(obj,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+   const changed=Object.fromEntries(recipes.filter(r=>stable(previous.get(r.id))!==stable(r)).map(r=>[r.id,r]));
+   return {expected:prior.revision,stamp:prior.updated_at,ids:recipes.map(r=>r.id),changed,other_data};
+ }
  async function sync(action){
    if(!session)return 'Bitte anmelden.';
    await refresh();
+   if(!catalogLoaded&&Date.now()>retryCatalog){
+     retryCatalog=Date.now()+60000;
+     api('/rest/v1/rpc/mp4_catalog','POST',{}).then(payload=>{FoodCatalog.receive(payload);catalogLoaded=true}).catch(()=>{});
+   }
    const expected=version(row);
    startValue=raw();
    const m=meta();
