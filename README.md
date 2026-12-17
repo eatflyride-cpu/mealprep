@@ -1,4 +1,4 @@
-# Mealprep 3.1
+# Mealprep 3.2.1
 
 ## Bereitstellung auf GitHub Pages
 Die Dateien aus diesem Ordner (inklusive assets/) in das bestehende Repository übernehmen. index.html muss im Hauptordner liegen. Die bisherige Pages-Konfiguration bleibt bestehen. Kein Server, Konto oder externer Dienst nötig. Der Service Worker und das App-Manifest funktionieren über HTTPS (oder localhost), nicht bei direktem Öffnen von file://.
@@ -33,3 +33,16 @@ Unter Einkauf → Zu Bring! importieren: unveränderte Wochen oder Einzelrezepte
 Die Rezeptsuche berücksichtigt Zutaten. Die Anzahl zählt die Zeilen der Zutatenliste ohne Freitext. Sortierung und Höchstgrenze sind kombinierbar.
 
 Die optionale Berechnung im Rezepteditor verwendet gerundete Schätzwerte. Prüfe Stückgrößen, Rohgewicht und Packungswerte. Eigene Angaben in ingredients[].nutrients enthalten vier Zahlen in der Reihenfolge kcal, Protein, Kohlenhydrate, Fett. Grundlage sind 100 g für g und kg, 100 ml für ml und l, sonst eine angegebene Einheit. autoNutrition aktiviert die Berechnung beim Bearbeiten. Preisangaben bleiben manuell.
+
+## Haushalte ab 3.2.1
+
+Unter Haushalte mit Google anmelden, einen Anzeigenamen vergeben und einen Haushalt erstellen oder per Einladung beitreten. Die private Synchronisation muss dafür nicht aktiviert sein. Eine Person kann mehreren Gruppen angehören. Mit „Privat“ verlässt du die Ansicht. Zum Austreten nutze Mitglieder.
+
+- Die Leitung kann den Haushalt umbenennen, Mitglieder entfernen, die Leitung übertragen und den Haushalt nach Bestätigung löschen. Ein Einmalcode gilt 24 Stunden. Wer ihn besitzt, kann beitreten. Nur vertraulich weitergeben.
+- Geteilte Rezepte sind unabhängige Kopien. Die Vorschau zeigt vor dem Speichern die freigegebenen Felder. Persönliche Notizen, Favoriten, Bewertungen und Fotos werden nicht automatisch geteilt.
+- Die gemeinsamen Wochen enthalten Einträge je Wochentag mit Kochmengen. Unter „Zutaten zum Einkauf“ lassen sich bereits vorhandene Artikel abwählen. Die Übernahme ergibt eine Einkaufsliste zum Zeitpunkt der Auswahl.
+- Gemeinsame Änderungen erfordern eine Verbindung. Supabase Realtime signalisiert neue Revisionen. Zusätzlich prüft die geöffnete Ansicht alle 12 Sekunden auf Änderungen. Bearbeitete Formulare werden nicht automatisch ersetzt. Bei einem Konflikt zurückgehen, den aktuellen Stand prüfen und die Änderung wiederholen.
+- Der lokale Versionsverlauf sichert nur den privaten Bereich. Beim Löschen eines Haushalts gehen dessen gemeinsame Inhalte verloren.
+
+### Datenbank
+Für den Betrieb muss die Migration [20261217000100_mealprep_households.sql](supabase/migrations/20261217000100_mealprep_households.sql) in Supabase angewendet sein. Die private Tabelle mealprep_data wird nicht geändert. Die RPC mp_household prüft Mitgliedschaft, Rollen und Revisionen in der Datenbank. Die Realtime-Tabelle enthält nur Änderungsnummern und Haushalts-IDs. Keine geheimen Schlüssel in den Browser eintragen.
