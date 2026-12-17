@@ -1,0 +1,26 @@
+name: Check household deployment
+on:
+  push:
+    branches: [check-household-321]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm that the household API exists and denies logged-out access
+        run: |
+          node <<'JS'
+          const code = require('fs').readFileSync('cloud.js','utf8');
+          const val=k=>code.split("const "+k+"='")[1].split("'")[0];
+          async function check(){
+           const response=await fetch(val('base')+'/rest/v1/rpc/mp_household',{method:'POST',headers:{apikey:val('apikey'),'Content-Type':'application/json'},body:JSON.stringify({op:'list',args:{}})});
+           const payload=await response.json();
+           console.log('Household API',response.status,payload.code);
+           if(![401,403].includes(response.status)||payload.code!=='42501')process.exitCode=1;
+          }
+          check();
+          JS
