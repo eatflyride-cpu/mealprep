@@ -3,32 +3,41 @@
  const base='https://bnhqksiwlghxkedpmbip.supabase.co';
  const apikey='sb_publishable_xQM_mSeoQ76ubhudB5S-DA_MvwHJYma';
  const d=document.createElement('dialog');
- d.style.cssText='width:min(92vw,440px);background:#19251f;color:white;border:1px solid #456353;border-radius:20px;padding:22px;max-height:85dvh;color-scheme:dark';
+ d.id='mealCloud';
+ d.setAttribute('aria-labelledby','mpTitle');
  document.body.append(d);
- d.innerHTML=`<h2>Cloud · Testversion</h2>
- <p>Der Abgleich umfasst alle App-Daten auf diesem Gerät, auch Fotos. Änderungen bleiben bis zum Hochladen lokal.</p>
- <form><label>E-Mail<input type="email" autocomplete="username" required></label>
- <label>Passwort<input type="password" autocomplete="current-password" required></label>
- <button class="primary">Anmelden</button> <button type="submit" value="register">Registrieren</button></form>
- <section hidden><strong></strong><p id="mpInfo"></p>
- <button id="mpRead">Stand prüfen</button>
- <button id="mpUpload" class="primary">Hochladen</button>
- <button id="mpLoad">Cloud-Stand laden</button>
- <p>Abmelden beendet die Sitzung. Geladene Daten bleiben auf diesem Gerät.</p>
- <button id="mpOut">Abmelden</button></section>
- <button id="mpBackup">Stand vor dem letzten Laden sichern</button><p role="status"></p><button id="mpClose">Schließen</button>`;
- const q=x=>d.querySelector(x), msg=q('[role=status]'), form=q('form');
+ d.innerHTML=`<div class="row between"><h2 id="mpTitle">Cloud · Beta</h2>
+   <button id="mpClose" class="iconbtn ghost" aria-label="Schließen">✕</button></div>
+ <div id="mpLogin">
+   <p>Übertrage deine Rezepte, Wochen und Einkaufslisten auf ein anderes Gerät.</p>
+   <button id="mpGoogle" class="primary">Mit Google anmelden</button>
+   <p class="tiny muted">Bei der ersten Anmeldung wird dein Konto angelegt. Bis du „Hochladen“ wählst, bleiben deine lokalen Daten auf diesem Gerät.</p>
+ </div>
+ <section hidden>
+   <strong></strong>
+   <p id="mpInfo" class="card"></p>
+   <button id="mpRead">Stand prüfen</button>
+   <p>Der manuelle Abgleich ersetzt jeweils den gesamten Stand, einschließlich Fotos.</p>
+   <button id="mpUpload" class="primary">Hochladen</button>
+   <button id="mpLoad">Cloud-Stand laden</button>
+   <p class="tiny muted">Die Anmeldung gilt bis zum Neuladen. Lokale Daten bleiben nach der Abmeldung auf diesem Gerät.</p>
+   <button id="mpOut" class="ghost">Abmelden</button>
+ </section>
+ <p role="status" aria-live="polite"></p>
+ <button id="mpBackup" class="ghost small">Letzte lokale Sicherung herunterladen</button>`;
+ const q=x=>d.querySelector(x), msg=q('[role=status]');
  let session=null,row,waiting=false;
  function display(){
-   form.hidden=!!session;q('section').hidden=!session;
+   q('#mpLogin').hidden=!!session;q('section').hidden=!session;
    q('strong').textContent=session?.user.email||'';
    q('#mpInfo').textContent=row===undefined?'Bitte Stand prüfen.':row?
      'Cloud · Version '+row.revision+' · '+new Date(row.updated_at).toLocaleString('de-DE')+' · '+row.data.recipes.length+' Rezepte':'Cloud ist leer.';
    d.querySelectorAll('button').forEach(b=>b.disabled=waiting);
-   q('#mpLoad').disabled=waiting||!row;
+   q('#mpLoad').disabled=waiting||!row||!storageOK;
+   try{q('#mpBackup').hidden=!localStorage.getItem(M.KEY+'-vor-cloud')}catch{q('#mpBackup').hidden=true}
    q('#mpUpload').disabled=waiting||row===undefined||!storageOK;
  }
- function clear(){session=null;row=undefined;form.reset()}
+ function clear(){session=null;row=undefined;}
  async function api(path,method='GET',body){
    const headers={apikey,'Content-Type':'application/json'};
    if(session)headers.Authorization='Bearer '+session.access_token;
@@ -55,17 +64,44 @@
    if(r){if(r.deleted_at||r.user_id!==session.user.id)throw Error('Stand nicht verfügbar.');M.importBackup(r.data)}
    row=r||null;
  }
- form.onsubmit=e=>{
-   e.preventDefault();
-   const register=e.submitter?.value==='register';
-   run(async()=>{
-     const email=form.elements[0].value.trim(),password=form.elements[1].value;
-     form.elements[1].value='';
-     const a=await api(register?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',{email,password});
-     if(!a.access_token)return 'Bitte prüfe dein E-Mail-Postfach und melde dich nach der Bestätigung an.';
-     session=a;form.reset();await read();
+ // The PKCE verifier lives only in the tab that started OAuth.
+ const pendingKey='mp.google.pkce.v1:'+base;
+ const encode=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ const redirect=new URL('./',location.href);
+ q('#mpGoogle').onclick=()=>run(async()=>{
+   if(!window.isSecureContext||!crypto.subtle||!/^https?:$/.test(redirect.protocol))
+     throw Error('Öffne Mealprep über HTTPS in Safari oder Chrome.');
+   if(!storageOK)throw Error('Bitte sichere zuerst deine lokalen Daten und prüfe den Browserspeicher.');
+   const verifier=encode(crypto.getRandomValues(new Uint8Array(32)));
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+   const url=new URL('/auth/v1/authorize',base);
+   url.search=new URLSearchParams({provider:'google',redirect_to:redirect.href,
+     code_challenge:encode(new Uint8Array(digest)),code_challenge_method:'s256',prompt:'select_account'});
+   sessionStorage.setItem(pendingKey,JSON.stringify({verifier,created:Date.now(),redirect:redirect.href}));
+   location.assign(url.href);
+   return 'Weiter zu Google …';
+ });
+ async function finishLogin(){
+   const params=new URLSearchParams(location.search);
+   const hash=new URLSearchParams(location.hash.slice(1));
+   const code=params.get('code');
+   const failed=params.has('error')||params.has('error_code')||hash.has('error');
+   if(!code&&!failed&&!hash.has('access_token'))return;
+   history.replaceState(history.state,'',location.pathname);
+   window.openMealCloud();
+   await run(async()=>{
+     const pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null');
+     sessionStorage.removeItem(pendingKey);
+     if(failed)throw Error('Google-Anmeldung abgebrochen oder abgelehnt. Bitte erneut versuchen.');
+     if(!code||!pending?.verifier||pending.redirect!==redirect.href||Date.now()-pending.created>900000)
+       throw Error('Anmeldung bitte im selben Browser und Tab neu starten.');
+     const auth=await api('/auth/v1/token?grant_type=pkce','POST',{auth_code:code,code_verifier:pending.verifier});
+     if(!auth.access_token||!auth.user?.id||!auth.user.email)throw Error('Anmeldung fehlgeschlagen. Bitte erneut versuchen.');
+     session={access_token:auth.access_token,user:{id:auth.user.id,email:auth.user.email}};
+     await read();
+     return 'Angemeldet. Deine lokalen Daten sind unverändert.';
    });
- };
+ }
  q('#mpRead').onclick=()=>run(read);
  q('#mpUpload').onclick=()=>run(async()=>{
    if(!storageOK||row===undefined)return;
@@ -89,8 +125,9 @@
  });
  q('#mpOut').onclick=()=>run(async()=>{try{await api('/auth/v1/logout?scope=local','POST')}finally{clear()}return 'Abgemeldet.'});
  d.oncancel=e=>{if(waiting)e.preventDefault()};
- d.onclose=()=>form.reset();
+
  q('#mpClose').onclick=()=>d.close();
  q("#mpBackup").onclick=()=>run(async()=>{const raw=localStorage.getItem(M.KEY+"-vor-cloud");if(!raw)return "Noch keine lokale Sicherung.";const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,state:JSON.parse(raw)})],{type:"application/json"}));link.download="Mealprep-vor-Cloud.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)});
  window.openMealCloud=()=>{display();msg.textContent='';d.showModal()};
+ finishLogin();
 })();

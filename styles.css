@@ -17,3 +17,14 @@
 
 /* Week deletion: keep destructive actions visually separate. */
 #archiveDeletedWeeks{flex:none;min-width:20px;min-height:20px;width:20px;height:20px;accent-color:var(--accent)}
+
+/* Optional Google sign-in and manual transfer */
+#mealCloud{width:min(92vw,440px);max-height:85dvh;margin:auto;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:20px;overscroll-behavior:contain;overflow-wrap:anywhere}
+#mealCloud::backdrop{background:#020a07bb}
+#mealCloud h2{margin:0}
+#mealCloud [hidden]{display:none}
+#mealCloud button:not(.iconbtn){width:100%;margin:4px 0}
+#mealCloud [role=status]{color:var(--amber)}
+#mealCloud [role=status]:empty{display:none}
+#mealCloud strong{display:block;color:var(--accent);margin-top:12px}
+#mealCloud #mpInfo{background:var(--bg);margin:14px 0;padding:12px}
