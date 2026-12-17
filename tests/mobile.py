@@ -1,0 +1,96 @@
+import json, threading, http.server
+from playwright.sync_api import sync_playwright
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+group=dict(id='g1',name='Test',admin=True,rev=1,items=[],members=[dict(id='user',name='Anna',admin=True,self=True)])
+rows=[]
+changes=[]
+def respond(route):
+ r=route.request
+ if r.url.endswith('mp4_read'):return route.fulfill(body=json.dumps(rows[0] if rows else None),content_type='application/json')
+ if r.url.endswith('mp41_catalog'):return route.fulfill(json=json.load(open('tests/catalog.json')))
+ if r.url.endswith('mp4_save'):
+  changes.append(r.post_data_json)
+  return route.fulfill(json=dict(user_id='user',revision=2,updated_at='2026-12-17T01:00:00Z'))
+ if '/mealprep_data' in r.url:
+  if r.method=='POST':rows.append(dict(data=r.post_data_json['data'],user_id='user',revision=1,updated_at='2026-12-17T00:00:00Z'))
+  return route.fulfill(json=rows)
+ if not r.url.endswith('mp_household'):
+  return route.fulfill(json=[])
+ op,args=r.post_data_json.values()
+ res={'id':'g1'}
+ if op=='list':res=[]
+ if op=='read':res=group
+ if op=='invite':group['inviteUntil']='2030-01-01';res={'code':'a'*32}
+ if op=='write':
+  for c in args['changes']:
+   if c.get('id'):
+    group['items']=[z for z in group['items'] if z['id']!=c['id']]
+   if not c.get('drop'):
+    group['items'].append(dict(c,id=c.get('id','row'+str(group['rev'])),rev=1))
+   group['rev']+=1
+ route.fulfill(json=res)
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(args=['--no-sandbox'])
+ page=browser.new_page(viewport={'width':375,'height':750},service_workers='block',locale='de-DE')
+ page.set_default_timeout(5000)
+ page.on('pageerror',lambda e: print('ERROR',e))
+ page.on('dialog',lambda d:d.accept())
+ page.route('https://*.supabase.co/**',respond)
+ page.add_init_script("""localStorage.setItem('philipp-mealprep-v2-session',JSON.stringify({access_token:'dummy',expires:Date.now()+3600000,user:{id:'user',email:'test@example.com'}}));window.WebSocket=class{close(){}}""")
+ page.goto(url)
+ page.click('#syncBar')
+ page.click('#mpUpload')
+ page.wait_for_function("document.querySelector('#syncStatus').textContent.includes('Synchronisiert')")
+ page.click('#mpClose')
+ page.click('#nav [data-id="recipes"]')
+ page.click('[data-act=foodCatalog]')
+ page.get_by_text('Katalog aus Supabase',exact=False).first.wait_for()
+ page.click('[data-id=foods]')
+ page.fill('#foodSearch','skyr')
+ assert '63 kcal' in page.locator('#foodList').inner_text()
+ page.click('#sheet [data-id=recipes]')
+ page.locator('[data-act=foodCopy]').first.click()
+ assert 'Kopie' in page.locator('#recipeForm [name=name]').input_value()
+ page.click('#sheet .sheethead button')
+ page.evaluate("s.recipes[0].note='Changed';persist()")
+ page.wait_for_timeout(2100)
+ assert changes and len(changes[-1]['changed'])==1 and 'recipes' not in changes[-1]['other_data'],len(changes)
+ print('PASS catalog and delta')
+ page.click('[data-act=foodCatalog]')
+ page.click('[data-id=foods]')
+ page.click('[data-act=foodEdit][data-id=""]')
+ for k,val in dict(title='Hafer Test',aliases='Flocken',v0=400,v1=10,v2=60,v3=5,el=15,tl=5,stk=50).items():
+  page.fill('#foodForm [name='+k+']',str(val))
+ page.click('#foodForm [type=submit]')
+ page.fill('#foodSearch','flocken')
+ assert 'Hafer test' in page.locator('#foodList').inner_text()
+ assert page.evaluate("['EL','TL','Stück','kg'].map(unit=>MealNutrition.calculate([{name:'Flocken',qty:1,unit}],1)[0])")==[60,20,200,4000]
+ page.evaluate("Object.assign(s.recipes[0],{autoNutrition:true,portions:1,ingredients:[{name:'Flocken',qty:2,unit:'EL'}]})")
+ page.locator('#foodList [data-act=foodEdit]').first.click()
+ page.fill('#foodForm [name=v0]','300')
+ page.click('#foodForm [type=submit]')
+ assert page.evaluate('s.recipes[0].kcal')==90
+ page.click('#sheet .sheethead button')
+ print('PASS ingredients')
+ page.evaluate("s.recipes[0].note='PRIVATE-NOTE'")
+ page.click('#houseOpen')
+ def click(label):
+  page.locator('#house').get_by_role('button',name=label,exact=True).first.click()
+ def field(name,value): page.locator('#house [name="'+name+'"]').last.fill(value)
+ try:
+  field('title','Test');field('nick','Anna');click('Haushalt erstellen')
+  click('Neuer Code');page.wait_for_selector('.hCode')
+  click('Rezepte');click('Aus Privat teilen');click('Vorschau');click('Gemeinsam speichern')
+  click('Ansehen');click('‹ Zurück')
+  assert 'PRIVATE-NOTE' not in json.dumps(group)
+  click('Wochenplan');click('+ Gericht');field('qty','3');click('Einplanen')
+  click('Zutaten zum Einkauf');click('Auswahl hinzufügen');click('○');click('✓')
+  click('Vorrat');click('+ Vorrat');field('name','Suppe');field('qty','4');click('Speichern')
+  click('−1');page.get_by_text('Suppe · 3',exact=False).first.wait_for()
+  assert page.locator('#house').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+  click('‹ Privat');assert page.evaluate("s.recipes[0].note")=='PRIVATE-NOTE'
+  print('PASS mobile household flows')
+ except:
+  print(page.locator('#house').inner_text()[:1000]);raise

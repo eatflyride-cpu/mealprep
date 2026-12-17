@@ -3,13 +3,38 @@ const MealNutrition=(()=>{
  // Approximate starting values, never applied to manual recipes.
  // kcal, protein, carbohydrate, fat per 100 g/ml or per named unit.
  const catalog=new Map(),normal=x=>String(x).trim().toLowerCase().replace(/\s+/g,' ');
- const dimensions={g:['g',.01],kg:['g',10],ml:['ml',.01],l:['ml',10],stück:['stk',1],stk:['stk',1],'stk.':['stk',1]};
+ const dimensions={g:['g',.01],kg:['g',10],ml:['ml',.01],l:['ml',10],esslöffel:['el',1],teelöffel:['tl',1],stück:['stk',1],stk:['stk',1],'stk.':['stk',1]};
  function dimension(unit){const u=normal(unit);return Object.hasOwn(dimensions,u)?dimensions[u]:[u,1]}
  const key=(name,unit)=>normal(name)+'|'+dimension(unit)[0];
  const fields=['kcal','protein','kh','fat'];
  const labels=['kcal','Protein (g)','KH (g)','Fett (g)'];
  const valid=v=>Array.isArray(v)&&v.length===4&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=100000);
- const preset=(name,unit)=>catalog.get(key(name,unit));
+ let globals=[];
+ const units={g:'100 g',ml:'100 ml',stk:'1 Stück',el:'1 EL',tl:'1 TL',zehe:'1 Zehe'};
+ function records(){
+   const own=Array.isArray(s.personalFoods)?s.personalFoods.filter(x=>typeof x?.name==='string'&&Object.hasOwn(units,x.basis)&&valid(x.values)&&Array.isArray(x.aliases)&&x.aliases.every(a=>typeof a==='string')&&x.weights&&typeof x.weights==='object'):[];
+   return [...own.map(x=>({...x,personal:true})),...globals];
+ }
+ function preset(name,unit){
+   const q=normal(name),u=dimension(unit)[0];
+   if(!globals.length)build({});
+   const options=records().filter(x=>x.name===q||x.aliases.includes(q));
+   for(const own of [true,false]){
+     const rows=options.filter(x=>!!x.personal===own);
+     const exact=rows.find(x=>x.basis===u);
+     if(exact)return exact.values;
+     for(const x of rows){
+       const grams=k=>k==='g'?100:k==='ml'?100*x.weights.ml:x.weights[k];
+       if(grams(u)>0&&grams(x.basis)>0)return x.values.map(a=>Number((a*grams(u)/grams(x.basis)).toFixed(7)));
+     }
+   }
+ }
+ function build(meta){
+   globals=entries().map(([k,values])=>{
+     const [name,basis]=k.split('|');
+     return {name,basis,values,aliases:[],weights:{},rev:0,...meta?.[k]};
+   });
+ }
  const add=(names,values,unit='g')=>names.split(';').forEach(name=>catalog.set(key(name,unit),values));
  add('Hähnchenhack;Putenhackfleisch',[150,21,0,7]);
  add('Hähnchenbrust;Hähnchenbrustfilet;Putenbrust',[110,23,0,1.8]);
@@ -126,7 +151,7 @@ const MealNutrition=(()=>{
      const custom=read(row),values=custom??preset(name,unit);
      const basis=dimension(unit)[0],per=basis==='g'?'100 g':basis==='ml'?'100 ml':'1 '+unit;
      const complete=valid(values);
-     detail.querySelector('summary').textContent=(complete?(custom?'Eigene Werte':'Schätzung')+' · '+values[0]+' kcal':'Werte ergänzen')+' je '+per;
+     detail.querySelector('summary').textContent=(complete?(custom?'Eigene Werte':'Katalog')+' · '+values[0]+' kcal':'Werte ergänzen')+' je '+per;
      detail.classList.toggle('missing',!complete);
      detail.querySelectorAll('[data-macro]').forEach((el,i)=>el.placeholder=String(preset(name,unit)?.[i]??'–'));
      if(!complete||!unit||!(qty>0))missing.push(name);
@@ -162,15 +187,16 @@ const MealNutrition=(()=>{
      }
    });
    const options=new Set(M.DEFAULTS.flatMap(w=>w.recipes.flatMap(r=>r.ingredients.map(x=>x.name))));
-   for(const name of options){
+   for(const x of records())for(const t of [x.name,...x.aliases])options.add(t);for(const name of options){
      const option=document.createElement('option');option.value=name;f.querySelector('#knownIngredients').append(option);
    }
    refresh(f);
  }
- function install(foods){
+ function install(foods,meta){
    if(!foods.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&/^[^|]+\|[^|]+$/.test(x[0])&&valid(x[1])))throw Error('Ungültiger Nährwert');
-   catalog.clear();for(const [k,v] of foods)catalog.set(k,v);
+   catalog.clear();for(const [k,v] of foods)catalog.set(k,v);build(meta);
  }
  function entries(){return [...catalog]}
- return {install,entries,valid,calculate,read,refresh,panel,bind,preset,fields};
+ build({});
+ return {records,normal,units,install,entries,valid,calculate,read,refresh,panel,bind,preset,fields};
 })();
