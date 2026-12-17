@@ -136,6 +136,7 @@
    current();
    localStorage.setItem(metaKey,JSON.stringify({id:session.user.id,version:version(row),digest,time:Date.now()}));
    paused=false;
+   if(catalogLoaded)setTimeout(FoodCatalog.recalc,0);
    if(value!==raw()){schedule();return 'Weitere Änderungen ausstehend.'}
    return 'Automatisch synchronisiert';
  }
@@ -193,9 +194,9 @@
  async function sync(action){
    if(!session)return 'Bitte anmelden.';
    await refresh();
-   if(!catalogLoaded&&Date.now()>retryCatalog){
+   if(Date.now()>retryCatalog){
      retryCatalog=Date.now()+60000;
-     api('/rest/v1/rpc/mp4_catalog','POST',{}).then(payload=>{FoodCatalog.receive(payload);catalogLoaded=true}).catch(()=>{});
+     const owner=session.user.id;api('/rest/v1/rpc/mp41_catalog','POST',{}).then(payload=>{if(session?.user.id===owner){FoodCatalog.receive(payload,owner);catalogLoaded=true;if(!paused&&meta()?.id===owner)FoodCatalog.recalc()}}).catch(()=>{});
    }
    const expected=version(row);
    startValue=raw();
@@ -284,6 +285,11 @@
      socket.onclose=()=>{clearInterval(beat);live(false)};
      return ()=>{clearInterval(beat);socket.onclose=null;socket.onmessage=null;socket.close()};
    }
+ };
+ window.editGlobalFood=async(food,expected)=>{
+   await refresh();
+   if(!session)throw Error('Anmeldung erforderlich');
+   return api('/rest/v1/rpc/mp41_edit','POST',{food,expected});
  };
  finishLogin();
 })();
