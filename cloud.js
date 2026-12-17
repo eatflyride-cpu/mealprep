@@ -196,7 +196,7 @@
    await refresh();
    if(Date.now()>retryCatalog){
      retryCatalog=Date.now()+60000;
-     const owner=session.user.id;api('/rest/v1/rpc/mp41_catalog','POST',{}).then(payload=>{if(session?.user.id===owner){FoodCatalog.receive(payload,owner);catalogLoaded=true;if(!paused&&meta()?.id===owner)FoodCatalog.recalc()}}).catch(()=>{});
+     const owner=session.user.id;api('/rest/v1/rpc/mp43_catalog','POST',{}).then(payload=>{if(session?.user.id===owner){FoodCatalog.receive(payload,owner);catalogLoaded=true;if(!paused&&meta()?.id===owner)FoodCatalog.recalc()}}).catch(()=>{});
    }
    const expected=version(row);
    startValue=raw();
@@ -285,6 +285,10 @@
      socket.onclose=()=>{clearInterval(beat);live(false)};
      return ()=>{clearInterval(beat);socket.onclose=null;socket.onmessage=null;socket.close()};
    }
+ };
+ window.catalogRpc=async(op,arg)=>{
+   await refresh();
+   return op==='catalog'?api('/rest/v1/rpc/mp43_catalog','POST',{}):api('/rest/v1/rpc/mp43_manage','POST',{op,arg});
  };
  window.editGlobalFood=async(food,expected)=>{
    await refresh();
