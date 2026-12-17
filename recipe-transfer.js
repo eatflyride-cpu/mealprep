@@ -17,14 +17,14 @@ const MealRecipeTransfer=(function recipeTransfer(M){
   const photo=text(r.photo,label+"Foto",1500000);if(photo&&!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))fail(label+"Foto muss JPEG, PNG oder WebP als Data-URL sein.");
   const tags=r.tags??[];if(!Array.isArray(tags)||tags.length>50)fail(label+'Maximal 50 Tags.');const cleanTags=[...new Map(tags.map(t=>{const v=text(t,label+'Tag',40,true);return [v.toLocaleLowerCase('de-DE'),v]})).values()];
   const mins=k=>{const v=num(r[k],label+k,0,10080);if(v!==null&&!Number.isInteger(v))fail(label+k+' muss ganzzahlig sein.');return v};if(r.timeEstimated!==undefined&&typeof r.timeEstimated!=='boolean')fail(label+'timeEstimated muss true oder false sein.');
-  return {id,name,...(r.autoNutrition===true?{autoNutrition:true}:{}),tags:cleanTags,prepMinutes:mins('prepMinutes'),cookMinutes:mins('cookMinutes'),timeEstimated:r.timeEstimated===true,cat:text(r.cat,label+"Kategorie",80)||"Sonstiges",portions,kcal:num(r.kcal,label+"Kalorien"),protein:num(r.protein,label+"Protein"),kh:num(r.kh,label+"Kohlenhydrate"),fat:num(r.fat,label+"Fett"),cost:num(r.cost,label+"Gesamtkosten"),ingredients,steps,meta:text(r.meta,label+"Kurzinfo",20000),extra:text(r.extra,label+"Zusätzliche Zutaten",20000),storage:text(r.storage,label+"Lagerung",20000),allergens:text(r.allergens,label+"Allergene",20000),note:text(r.note,label+"Notiz",20000),rating:num(r.rating,label+"Bewertung",0,5)??0,photo,original:false};
+  return {id,name,sourceUrl:typeof r.sourceUrl==="string"?MealRecipe46.url(r.sourceUrl):"",...(r.autoNutrition===true?{autoNutrition:true}:{}),tags:cleanTags,prepMinutes:mins('prepMinutes'),cookMinutes:mins('cookMinutes'),timeEstimated:r.timeEstimated===true,cat:text(r.cat,label+"Kategorie",80)||"Sonstiges",portions,kcal:num(r.kcal,label+"Kalorien"),protein:num(r.protein,label+"Protein"),kh:num(r.kh,label+"Kohlenhydrate"),fat:num(r.fat,label+"Fett"),cost:num(r.cost,label+"Gesamtkosten"),ingredients,steps,meta:text(r.meta,label+"Kurzinfo",20000),extra:text(r.extra,label+"Zusätzliche Zutaten",20000),storage:text(r.storage,label+"Lagerung",20000),allergens:text(r.allergens,label+"Allergene",20000),note:text(r.note,label+"Notiz",20000),rating:num(r.rating,label+"Bewertung",0,5)??0,photo,original:false};
  };
  const pack=rs=>({format,version,recipes:rs.map(clean)});
  function parse(b){
   if(!b||b.format!==format||b.version!==version||!Array.isArray(b.recipes)||!b.recipes.length||b.recipes.length>3000)fail("Erwartet wird eine Mealprep-Rezeptdatei (Format mealprep-recipes, Version 1, 1–3000 Rezepte).");
   const recipes=b.recipes.map(clean),ids=new Set();for(const r of recipes){if(ids.has(r.id))fail("Doppelte Rezept-ID in der Datei: "+r.id);ids.add(r.id)}return recipes;
  }
- const nameKey=r=>r.name.trim().toLocaleLowerCase("de-DE");
+ const nameKey=r=>MealRecipe46.key(r.name);
  function matches(rs,r){const byId=rs.find(x=>x.id===r.id),byName=rs.filter(x=>nameKey(x)===nameKey(r));return {byId,byName,any:!!byId||byName.length>0}}
  function merge(state,rs,policy="skip"){
   if(!["skip","copy","replace"].includes(policy))fail("Ungültige Importoption.");
@@ -36,7 +36,7 @@ const MealRecipeTransfer=(function recipeTransfer(M){
     // ID wins only if there is no conflicting recipe with the same name.
     const target=m.byId||m.byName[0];
     if(m.byName.some(x=>x.id!==target.id)){skipped++;continue}
-    const i=next.recipes.findIndex(x=>x.id===target.id);next.recipes[i]={...r,id:target.id,original:false};replaced++;continue;
+    const i=next.recipes.findIndex(x=>x.id===target.id);next.recipes[i]=MealRecipe46.remember(target,{...r,id:target.id,original:false});replaced++;continue;
    }
    if(m.any){r.id=M.uid("recipe");const base=r.name;let i=1;do{const suffix=i===1?" (Kopie)":" (Kopie "+i+")";r.name=base.slice(0,200-suffix.length)+suffix;i++}while(matches(next.recipes,r).any);}
    next.recipes.push(r);added++;
