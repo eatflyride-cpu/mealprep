@@ -1,0 +1,295 @@
+'use strict';
+(()=>{
+ const api=window.houseApi, dlg=document.createElement('dialog');
+ dlg.id='house';dlg.setAttribute('aria-label','Haushalte');
+ document.body.append(dlg);
+ dlg.innerHTML='<header><div class="row between"><button data-h="exit" class="ghost">‹ Privat</button><strong>Haushalte</strong><small id="hLive"></small></div><div id="hNav"></div></header><div id="hMsg" role="status"></div><div id="hContent"></div>';
+ const el=id=>dlg.querySelector('#'+id),view=el('hContent'),nav=el('hNav'),msg=el('hMsg');
+ let group=null,groups=[],uid,section='shopping',week='A',busy=false,reading=false,again=false,stop=null,live=false,editing=false,invite='',generation=0;
+ const categories={shopping:'Einkauf',plan:'Wochenplan',recipe:'Rezepte',stock:'Vorrat',people:'Mitglieder'};
+ const codeKey='mp-house-pending';
+ let pending='';
+ const hash=new URLSearchParams(location.hash.slice(1)).get('haushalt');
+ if(hash&&/^[a-f0-9]{32}$/i.test(hash)){
+   pending=hash;history.replaceState(null,'',location.pathname+location.search);
+   try{sessionStorage.setItem(codeKey,hash)}catch{}
+ }else try{pending=sessionStorage.getItem(codeKey)||''}catch{}
+ const B=(action,title,id='',cls='ghost')=>'<button type="button" class="'+cls+'" data-h="'+action+'" data-id="'+esc(id)+'">'+esc(title)+'</button>';
+ const input=(key,title,val='',attr='required maxlength="100"')=>'<label class="field">'+esc(title)+'<input name="'+key+'" value="'+esc(val)+'" '+attr+'></label>';
+ const area=(key,title,val)=>'<label class="field">'+esc(title)+'<textarea required name="'+key+'" rows="5" maxlength="16000">'+esc(val)+'</textarea></label>';
+ const select=(key,label,values,current)=>'<label class="field">'+label+'<select name="'+key+'" required>'+opts(values,current)+'</select></label>';
+ const form=(action,body,label,id='')=>'<form class="card stack" data-task="'+action+'" data-id="'+esc(id)+'">'+body+'<button class="primary">'+esc(label)+'</button></form>';
+ const card=(title,body)=>'<div class="card"><h3>'+esc(title)+'</h3>'+body+'</div>';
+ const qty=(val=1,integer=false)=>input('qty',integer?'Portionen':'Menge',val,'required type="number" inputmode="decimal" min="'+(integer?'1':'0.000001')+'" step="'+(integer?'1':'any')+'" max="'+(integer?'100':'10000000')+'"');
+ const all=k=>group.items.filter(x=>x.kind===k);
+ const get=id=>group.items.find(x=>x.id===id);
+ const caption=x=>x.kind==='plan'?get(x.body.recipe)?.body.name||x.body.name:x.body.name;
+ const rpc=(op,args={})=>api.rpc(op,{group:group?.id,...args},uid);
+ const change=(x,body)=>({kind:x.kind,id:x.id,rev:x.rev,body});
+ const write=(changes,base)=>rpc('write',{changes,base});
+ const count=x=>n(x,3);
+ const empty=t=>'<p class="muted">'+esc(t)+'</p>';
+ function halt(){
+   generation++;stop?.();stop=null;live=false;group=null;editing=false;invite='';nav.innerHTML='';view.innerHTML='';el('hLive').textContent='';
+ }
+ function leaveUI(){halt();pending='';try{sessionStorage.removeItem(codeKey)}catch{}dlg.close()}
+ dlg.oncancel=e=>{e.preventDefault();if(!busy&&(!editing||confirm('Eingaben verwerfen?')))leaveUI()};
+ function error(e){
+   if(!group)view.innerHTML=B("list","Erneut versuchen");
+   const t=e.message||'Verbindung fehlgeschlagen';
+   if(/Kein Zugriff|Anmeldung erforderlich|abgelaufen.*anmelden/i.test(t)){halt();view.innerHTML=B('list','Zur Übersicht')}
+   msg.textContent=/PGRST202|Could not find the function|404/.test(t)?'Die Haushaltsfunktion ist in Supabase noch nicht aktiviert. Privat kannst du weiterarbeiten.':/fetch|timeout|network/i.test(t)?'Keine Verbindung. Bitte den Stand online prüfen.':t;
+ }
+ async function run(fn){
+   if(busy)return;
+   busy=true;msg.textContent='';dlg.setAttribute('aria-busy','true');
+   try{await fn()}catch(e){error(e)}
+   finally{busy=false;dlg.removeAttribute('aria-busy');if(again&&!editing)poll()}
+ }
+ async function home(){
+   halt();groups=[];uid=api.user();
+   if(!uid){
+     view.innerHTML=card('Gemeinsam planen',empty('Melde dich bei Google an, um Haushalte zu erstellen und Einladungen anzunehmen. Deine privaten Daten bleiben getrennt.')+B('login','Mit Google anmelden','','primary'));return;
+   }
+   view.innerHTML=empty('Haushalte werden geladen …');
+   groups=await rpc('list');
+   const nick=input('nick','Dein Anzeigename','','required maxlength="50"');
+   view.innerHTML='<h2>Meine Haushalte</h2>'+groups.map(x=>B('group',x.name+(x.admin?' · Admin':''),x.id,'hGroup')).join('')+
+   empty('Du kannst mehreren Haushalten angehören. Alle Mitglieder sehen die gemeinsamen Inhalte und Anzeigenamen. Private Rezepte teilst du einzeln.')+
+   form('join','<h3>Einladung annehmen</h3>'+input('code','Einmalcode oder Link',pending,'required maxlength="500" autocomplete="off"')+nick,'Beitreten')+
+   form('create','<h3>Neuer Haushalt</h3>'+input('title','Haushaltsname','','required maxlength="60"')+nick,'Haushalt erstellen');
+   dlg.scrollTop=0;
+ }
+ async function open(id,first='shopping'){
+   halt();section=first;week='A';
+   view.innerHTML=empty('Lade Haushalt …');
+   group=await rpc('read',{group:id});
+   week=all('plan')[0]?.body.week||'A';
+   draw();watch();dlg.scrollTop=0;
+ }
+ function watch(){
+   if(!group||stop)return;
+   const epoch=generation;
+   el('hLive').textContent='Online';
+   try{stop=api.watch(group.id,()=>poll(),ok=>{
+     if(generation!==epoch)return;
+     live=ok;el('hLive').textContent=ok?'● Live':'Abgleich';
+     if(!ok){const old=stop;stop=null;old?.()}
+   })}catch{el('hLive').textContent='Abgleich'}
+ }
+ async function poll(){
+   if(!dlg.open||!group||document.hidden)return;
+   if(!navigator.onLine){el('hLive').textContent='Offline';return}
+   if(el('hLive').textContent==='Offline')el('hLive').textContent=live?'● Live':'Abgleich';
+   if(reading||busy||editing){again=true;return}
+   again=false;reading=true;
+   const epoch=generation,rev=group.rev;
+   try{
+     const next=await rpc('read',{rev});
+     if(epoch!==generation||!group)return;
+     if(!next.same){
+       if(!next.inviteUntil)invite='';
+       if(!busy&&!editing&&rev===group.rev){group=next;draw()}else again=true;
+     }
+     watch();
+   }catch(e){if(epoch===generation)error(e)}
+   finally{reading=false}
+ }
+ setInterval(()=>{if(group&&api.user()!==uid){leaveUI();return}poll()},12000);
+ window.addEventListener('focus',poll);window.addEventListener('online',poll);
+ document.addEventListener('visibilitychange',poll);
+ window.addEventListener('storage',e=>{if(dlg.open&&e.key===M.KEY+'-session'&&(!e.newValue||JSON.parse(e.newValue).user.id!==uid))leaveUI()});
+ async function reload(){
+   group=await rpc('read');if(!group.inviteUntil)invite='';editing=false;draw();
+ }
+ function draw(){
+   editing=false;
+   nav.innerHTML='<div class="row between">'+B('list',group.name+' ▾','','hName')+B('reload','Aktualisieren','','ghost small')+'</div><div class="hTabs">'+Object.entries(categories).map(([k,v])=>B('tab',v,k,section===k?'primary':'ghost')).join('')+'</div>';
+   const renderers={shopping,plan,recipe:recipes,stock,people};
+   view.innerHTML=renderers[section]();
+ }
+ function people(){
+   const me=group.members.find(x=>x.self);
+   return '<h2>Mitglieder · '+group.members.length+'</h2>'+group.members.map(x=>card(x.name+(x.self?' (du)':'')+(x.admin?' · Admin':''),group.admin&&!x.self?B('transfer','Leitung übertragen',x.id)+B('remove','Entfernen',x.id,'danger'):'')).join('')+
+     form('nick',input('nick','Dein Anzeigename',me.name,'required maxlength="50"'),'Namen speichern')+
+     (group.admin?card('Einladung',empty('Einmalig für 24 Stunden. Ein neuer Code ersetzt den vorherigen.')+
+       (invite?'<p class="hCode">'+esc(invite)+'</p>'+B('link','Link kopieren')+B('code','Code kopieren'):'')+
+       (group.inviteUntil?empty('Gültig bis '+new Date(group.inviteUntil).toLocaleString('de-DE'))+B('revoke','Widerrufen'):'')+B('invite','Neuer Code','','primary'))+
+       form('rename',input('title','Name des Haushalts',group.name,'required maxlength="60"'),'Umbenennen')+
+       empty('Zum Austreten zuerst die Leitung übertragen.')+B('delete','Haushalt löschen','','danger'):B('leave','Haushalt verlassen','','danger'));
+ }
+ function line(x){
+   const b=x.body;
+   return '<div class="hLine">'+(x.kind==='shopping'?B('tick',b.done?'✓':'○',x.id,b.done?'primary':'ghost'):'')+
+    B('edit',(b.done?'Erledigt · ':'')+caption(x)+' · '+count(b.qty)+' '+b.unit+(b.date?' · '+b.date:''),x.id,'hText')+
+    (x.kind==='stock'?B('take','−1',x.id):'')+B('drop','×',x.id,'ghost')+'</div>';
+ }
+ function shopping(){
+   const list=all('shopping'),done=list.filter(x=>x.body.done);
+   return '<h2>Einkauf · '+(list.length-done.length)+' offen</h2>'+B('new','+ Artikel','shopping','primary')+B('copy','Offene kopieren')+
+     (list.length?list.sort((a,b)=>Number(a.body.done)-Number(b.body.done)).map(line).join(''):empty('Füge einen Artikel hinzu oder übernimm Zutaten aus dem Wochenplan.'))+
+     (done.length?B('clean','Erledigte entfernen'):'');
+ }
+ function stock(){
+   const list=all('stock').sort((a,b)=>String(a.body.date).localeCompare(String(b.body.date)));
+   return '<h2>Gefrierschrank</h2>'+B('new','+ Vorrat','stock','primary')+(list.length?list.map(line).join(''):empty('Noch keine Portionen eingefroren.'));
+ }
+ const plans=()=>all('plan').filter(x=>x.body.week===week);
+ function plan(){
+   const weeks=[...new Set([...all('plan').map(x=>x.body.week),week])].sort();
+   return '<div class="hTabs">'+weeks.map(w=>B('week','Woche '+w,w,week===w?'primary':'ghost')).join('')+B('addWeek','+ Woche')+'</div>'+
+    (all('recipe').length?B('new','+ Gericht','plan','primary'):B('tab','Zuerst ein Rezept teilen','recipe','primary'))+
+    (plans().length?B('cart','Zutaten zum Einkauf'):'')+
+    M.DAYS.map((day,i)=>card(day,plans().filter(x=>x.body.day===i).map(x=>'<div class="hLine">'+B('edit',caption(x)+' · '+x.body.qty+' Port.',x.id,'hText')+B('detail','Rezept',x.body.recipe)+B('drop','×',x.id)+'</div>').join('')||empty('Frei'))).join('');
+ }
+ function recipes(){
+   return '<h2>Gemeinsame Rezepte</h2>'+B('share','Aus Privat teilen','','primary')+B('new','+ Rezept','recipe')+
+     all('recipe').map(x=>card(x.body.name,empty(x.body.portions+' Portionen · '+x.body.ingredients.length+' Zutaten')+B('detail','Ansehen',x.id)+B('edit','Bearbeiten',x.id)+B('drop','Löschen',x.id))).join('');
+ }
+ function editor(title,body){
+   editing=true;nav.innerHTML=B('back','‹ Zurück');
+   view.innerHTML='<h2>'+esc(title)+'</h2>'+body;dlg.scrollTop=0;
+ }
+ function recipeEditor(b={},id=''){
+   editor(id?'Rezept bearbeiten':'Gemeinsames Rezept',form('recipe',
+    input('name','Name',b.name,'required maxlength="200"')+input('portions','Basisportionen',b.portions||4,'type="number" min="1" max="100" required')+
+    area('ingredients','Je Zeile Menge | Einheit | Zutat',(b.ingredients||[]).map(x=>[x.qty,x.unit,x.name].join(' | ')).join('\n'))+
+    empty('Beispiel 250 | g | Skyr')+area('steps','Ein Schritt pro Zeile',(b.steps||[]).join('\n'))+
+    '<label>Weitere Zutaten und Gewürze<textarea name="extra" maxlength="4000">'+esc(b.extra||'')+'</textarea></label>'+
+    empty('Alle Mitglieder können diese Kopie bearbeiten. Das private Original bleibt unverändert.'),'Gemeinsam speichern',id));
+ }
+ function edit(kind,x){
+   const b=x?.body||{};
+   if(kind==='recipe')return recipeEditor(b,x?.id);
+   if(kind==='plan'){
+     editor('Woche '+(b.week||week),form(kind,select('day','Tag',M.DAYS.map((d,i)=>[String(i),d]),String(b.day??0))+
+       select('recipe','Gericht',all('recipe').map(t=>[t.id,t.body.name]),b.recipe)+qty(b.qty,true),'Einplanen',x?.id));return;
+   }
+   const stock=kind==='stock';
+   editor(stock?'Gefrierschrank':'Einkaufsartikel',form(kind,input('name',stock?'Gericht':'Artikel',b.name,'required maxlength="200"')+
+     qty(b.qty,stock)+(stock?input('date','Eingefroren am',b.date||M.today(),'type="date" required'):input('unit','Einheit',b.unit||'Stk','required maxlength="40"')),'Speichern',x?.id));
+ }
+ const numeric=v=>Number(String(v).trim().replace(',','.'));
+ function parseIngredients(text){
+   const lines=text.split('\n').filter(l=>l.trim());
+   if(!lines.length||lines.length>200)throw Error('Bitte 1 bis 200 Zutaten angeben.');
+   return lines.map((line,i)=>{
+     const [q,u,...names]=line.split('|').map(v=>v.trim()),name=names.join('|'),qty=numeric(q);
+     if(!name||name.length>200||!u||u.length>40||!Number.isFinite(qty)||qty<=0||qty>10000000)throw Error('Zutatenzeile '+(i+1)+' prüfen. Beispiel 250 | g | Skyr');
+     return {name,unit:u,qty};
+   });
+ }
+ function cart(){
+   const items=M.combine(plans().flatMap(x=>M.scaled(get(x.body.recipe).body,x.body.qty)));
+   if(!items.length)throw Error('Keine Zutaten im Plan.');
+   const list=all('shopping').filter(x=>!x.body.done);
+   const preview=items.map((i,j)=>{
+     const old=list.find(x=>String(x.body.name).trim().toLowerCase()===i.name.trim().toLowerCase()&&String(x.body.unit).trim().toLowerCase()===i.unit.trim().toLowerCase());
+     const label=count(i.qty)+' '+i.unit+' '+i.name;
+     return '<label class="hPick"><input type="checkbox" name="p" value="'+j+'" '+(old?'':'checked')+'>'+esc(label+(old?' · bereits offen, erneut hinzufügen?':''))+'</label>';
+   }).join('');
+   editor('Einkauf für Woche '+week,form('cart',empty('Bereits offene Artikel sind abgewählt. Gewürze im Freitext bitte separat prüfen.')+preview,'Auswahl hinzufügen'));
+   return items;
+ }
+ let cartItems=[];
+ async function submit(f){
+   const data=new FormData(f),v=Object.fromEntries(data),action=f.dataset.task,id=f.dataset.id,x=id?get(id):null;
+   if(action==='join'||action==='create'){
+     const args={title:v.title,nick:v.nick};
+     if(action==='join'){
+       args.code=v.code.trim().split('#haushalt=').pop().toLowerCase();
+       if(!/^[a-f0-9]{32}$/.test(args.code))throw Error('Einladungscode prüfen.');
+     }
+     const result=await rpc(action,args);
+     if(action==='join'){pending='';try{sessionStorage.removeItem(codeKey)}catch{}}
+     return open(result.id,'people');
+   }
+   if(action==='share'){
+     const r=recipe(v.recipe);
+     if(!r)throw Error('Rezept fehlt.');
+     // Pass only the fields displayed in the preview.
+     return recipeEditor({name:r.name,ingredients:r.ingredients,steps:r.steps,extra:r.extra,portions:r.portions});
+   }
+   if(action==='nick'||action==='rename'){await rpc(action,v);return reload()}
+   if(action==='cart'){
+     const changes=data.getAll('p').map(i=>{const {name,unit,qty}=cartItems[i];return {kind:'shopping',body:{name,unit,qty,done:false}}});
+     if(!changes.length)throw Error('Bitte mindestens eine Zutat auswählen.');
+     await write(changes,group.rev);section='shopping';return reload();
+   }
+   let body;
+   if(action==='recipe'){
+     body={name:v.name.trim(),portions:Number(v.portions),ingredients:parseIngredients(v.ingredients),steps:v.steps.split('\n').map(l=>l.trim()).filter(Boolean),extra:v.extra.trim()};
+     if(!body.steps.length)throw Error('Bitte Kochschritte ergänzen.');
+   }else if(action==='plan'){
+     body={name:get(v.recipe).body.name,week:x?.body.week||week,day:Number(v.day),recipe:v.recipe,qty:Number(v.qty)};
+   }else if(action==='shopping'||action==='stock'){
+     body={name:v.name.trim(),qty:Number(v.qty),unit:v.unit?.trim()||'Port.',done:x?.body.done||false,date:v.date||''};
+   }else return;
+   if(!body.name)throw Error('Name fehlt.');
+   await write([x?change(x,body):{kind:action,body}]);await reload();
+ }
+ async function click(action,id){
+   if(action==='exit'){if(!editing||confirm('Eingaben verwerfen?'))leaveUI();return}
+   if(action==='login'){halt();dlg.close();window.openMealCloud();return}
+   if(action==='list')return home();
+   if(action==='group')return open(id);
+   if(action==='tab'){section=id;draw();dlg.scrollTop=0;return}
+   if(action==='reload'||action==='back'){editing=false;return reload()}
+   if(action==='week'){week=id;draw();return}
+   if(action==='addWeek'){
+     const next=prompt('Wochenkürzel, z. B. B oder Urlaub','')?.trim();
+     if(!next)return;
+     if(next.length>24)throw Error('Maximal 24 Zeichen.');
+     week=next;draw();return;
+   }
+   if(action==='new')return edit(id);
+   if(action==='share')return editor('Privates Rezept auswählen',form('share',
+     empty('Du prüfst zuerst eine Kopie. Fotos, Bewertungen und private Notizen bleiben privat.')+
+     select('recipe','Rezept',s.recipes.map(r=>[r.id,r.name]),''),'Vorschau'));
+   if(action==='cart'){cartItems=cart();return}
+   if(action==='invite'||action==='revoke'){
+     if(group.inviteUntil&&!confirm('Bisherige Einladung ungültig machen?'))return;
+     const result=await rpc(action);invite=result.code||'';return reload();
+   }
+   if(action==='link'||action==='code'||action==='copy'){
+     const value=action==='copy'?all('shopping').filter(x=>!x.body.done).map(x=>count(x.body.qty)+' '+x.body.unit+' '+x.body.name).join('\n'):action==='link'?new URL('./',location.href).href+'#haushalt='+invite:invite;
+     if(!value)throw Error('Keine offenen Artikel.');
+     try{await navigator.clipboard.writeText(value);msg.textContent='Kopiert.'}catch{prompt('Zum Kopieren',value)}
+     return;
+   }
+   if(['transfer','remove','leave','delete'].includes(action)){
+     const name=group.members.find(x=>x.id===id)?.name;
+     if(action==='delete'){
+       if(prompt('Alle gemeinsamen Daten unwiderruflich löschen? Zur Bestätigung den Haushaltsnamen eingeben.')!==group.name)return;
+     }else if(!confirm(action==='transfer'?'Leitung an '+name+' übertragen? Du bleibst Mitglied.':action==='leave'?'Haushalt verlassen?':name+' aus dem Haushalt entfernen?'))return;
+     await rpc(action,{id:id||null,rev:group.rev});invite='';
+     return ['leave','delete'].includes(action)?home():reload();
+   }
+   if(action==='clean'){
+     const done=all('shopping').filter(x=>x.body.done);
+     if(!confirm(done.length+' erledigte Artikel entfernen?'))return;
+     await write(done.map(x=>({kind:x.kind,id:x.id,rev:x.rev,drop:true})));return reload();
+   }
+   const x=get(id),b=x?.body;
+   if(!x)return;
+   if(action==='edit')return edit(x.kind,x);
+   if(action==='detail')return editor(b.name,card('Zutaten für '+b.portions+' Portionen',b.ingredients.map(i=>'<p>'+esc(count(i.qty)+' '+i.unit+' '+i.name)+'</p>').join('')+empty(b.extra||''))+card('Zubereitung','<ol>'+b.steps.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ol>'));
+   if(action==='drop'||action==='take'&&b.qty<=1){
+     if(!confirm(caption(x)+' aus diesem Bereich entfernen?'))return;
+     await write([{id,rev:x.rev,kind:x.kind,drop:true}]);
+   }else if(action==='tick')await write([change(x,{...b,done:!b.done})]);
+   else if(action==='take')await write([change(x,{...b,qty:b.qty-1})]);
+   else return;
+   await reload();
+ }
+ dlg.addEventListener('click',e=>{
+   const t=e.target.closest('[data-h]');if(!t)return;
+   e.preventDefault();run(()=>click(t.dataset.h,t.dataset.id));
+ });
+ dlg.addEventListener('input',()=>{if(group)editing=true});
+ dlg.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();run(()=>submit(e.target))});
+ function launch(){if(!dlg.open)dlg.showModal();run(home)}
+ $('#houseOpen').onclick=launch;
+ document.querySelector('#mealCloud')?.addEventListener('close',()=>{if(pending&&api.user())launch()});
+ if(pending&&!document.querySelector('#mealCloud')?.open)launch();
+})();

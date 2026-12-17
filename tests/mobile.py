@@ -1,0 +1,52 @@
+import json, threading, http.server
+from playwright.sync_api import sync_playwright
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+group=dict(id='g1',name='Test',admin=True,rev=1,items=[],members=[dict(id='user',name='Anna',admin=True,self=True)])
+def respond(route):
+ r=route.request
+ if not r.url.endswith('mp_household'):
+  return route.fulfill(json=[])
+ op,args=r.post_data_json.values()
+ res={'id':'g1'}
+ if op=='list':res=[]
+ if op=='read':res=group
+ if op=='invite':res={'code':'a'*32}
+ if op=='write':
+  for c in args['changes']:
+   if c.get('id'):
+    group['items']=[z for z in group['items'] if z['id']!=c['id']]
+   if not c.get('drop'):
+    group['items'].append(dict(c,id=c.get('id','row'+str(group['rev'])),rev=1))
+   group['rev']+=1
+ route.fulfill(json=res)
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(args=['--no-sandbox'])
+ page=browser.new_page(viewport={'width':375,'height':750},service_workers='block',locale='de-DE')
+ page.set_default_timeout(5000)
+ page.on('pageerror',lambda e: print('ERROR',e))
+ page.on('dialog',lambda d:d.accept())
+ page.route('https://*.supabase.co/**',respond)
+ page.add_init_script("""localStorage.setItem('philipp-mealprep-v2-session',JSON.stringify({access_token:'dummy',expires:Date.now()+3600000,user:{id:'user',email:'test@example.com'}}));window.WebSocket=class{close(){}}""")
+ page.goto(url)
+ page.evaluate("s.recipes[0].note='PRIVATE-NOTE'")
+ page.click('#houseOpen')
+ def click(label):
+  page.locator('#house').get_by_role('button',name=label,exact=True).first.click()
+ def field(name,value): page.locator('#house [name="'+name+'"]').last.fill(value)
+ try:
+  field('title','Test');field('nick','Anna');click('Haushalt erstellen')
+  click('Neuer Code');page.wait_for_selector('.hCode')
+  click('Rezepte');click('Aus Privat teilen');click('Vorschau');click('Gemeinsam speichern')
+  click('Ansehen');click('‹ Zurück')
+  assert 'PRIVATE-NOTE' not in json.dumps(group)
+  click('Wochenplan');click('+ Gericht');field('qty','3');click('Einplanen')
+  click('Zutaten zum Einkauf');click('Auswahl hinzufügen');click('○');click('✓')
+  click('Vorrat');click('+ Vorrat');field('name','Suppe');field('qty','4');click('Speichern')
+  click('−1');page.get_by_text('Suppe · 3',exact=False).first.wait_for()
+  assert page.locator('#house').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+  click('‹ Privat');assert page.evaluate("s.recipes[0].note")=='PRIVATE-NOTE'
+  print('PASS mobile household flows')
+ except:
+  print(page.locator('#house').inner_text()[:1000]);raise
