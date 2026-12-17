@@ -123,3 +123,8 @@ with sync_playwright() as pw:
   print('PASS mobile household flows')
  except:
   print(page.locator('#house').inner_text()[:1000]);raise
+
+ assert page.evaluate("""()=>{const r=MealRecipe46.parse(JSON.stringify({'@type':'Recipe',name:'Test',recipeYield:'4 Portionen',recipeIngredient:['1/2 kg Reis','2 EL Öl'],recipeInstructions:[{'@type':'HowToStep',text:'Kochen'}],prepTime:'PT15M'}),'https://example.com/recipe');return r.portions===4&&r.ingredients[0].qty===0.5&&r.ingredients[0].unit==='kg'&&r.steps[0]==='Kochen'&&r.prepMinutes===15}""")
+ assert page.evaluate("""()=>{const r=s.recipes[0],n=MealRecipe46.remember(r,{...r,name:'Geändert'});return n.history[0].recipe.name===r.name&&n.history.length<=5}""")
+ assert page.evaluate("MealRecipe46.key('Hähnchen-Pfanne')===MealRecipe46.key('Hahnchen Pfanne')")
+ print('PASS recipe 4.6')
