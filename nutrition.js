@@ -167,5 +167,10 @@ const MealNutrition=(()=>{
    }
    refresh(f);
  }
- return {valid,calculate,read,refresh,panel,bind,preset,fields};
+ function install(foods){
+   if(!foods.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&/^[^|]+\|[^|]+$/.test(x[0])&&valid(x[1])))throw Error('Ungültiger Nährwert');
+   catalog.clear();for(const [k,v] of foods)catalog.set(k,v);
+ }
+ function entries(){return [...catalog]}
+ return {install,entries,valid,calculate,read,refresh,panel,bind,preset,fields};
 })();
