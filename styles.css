@@ -34,3 +34,13 @@
 #versionWarning{color:var(--amber)}
 #mealCloud p{line-height:1.45}
 #mealCloud strong{overflow-wrap:anywhere}
+.autoNut{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.autoNut input{width:21px;height:21px;accent-color:var(--accent)}
+.nutHint{color:var(--accent);font-size:.87rem;line-height:1.55;overflow-wrap:anywhere}
+.nutrow{margin-bottom:14px;padding:0 6px;border-bottom:1px solid var(--line);font-size:.82rem}
+.nutrow summary{padding:10px 0;cursor:pointer;color:var(--accent)}
+.nutrow.missing summary{color:var(--amber)}
+.nutgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.nutgrid input{margin-top:4px;padding:9px}
+.nutrow button{margin-bottom:10px}
+#recipeForm input[readonly]{color:var(--accent)}

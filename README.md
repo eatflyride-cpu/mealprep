@@ -1,4 +1,4 @@
-# Mealprep 3.0
+# Mealprep 3.1
 
 ## Bereitstellung auf GitHub Pages
 Die Dateien aus diesem Ordner (inklusive assets/) in das bestehende Repository übernehmen. index.html muss im Hauptordner liegen. Die bisherige Pages-Konfiguration bleibt bestehen. Kein Server, Konto oder externer Dienst nötig. Der Service Worker und das App-Manifest funktionieren über HTTPS (oder localhost), nicht bei direktem Öffnen von file://.
@@ -27,3 +27,9 @@ Unter Einkauf → Zu Bring! importieren: unveränderte Wochen oder Einzelrezepte
 - Unter Konto & Cloud auf einem Gerät den gewünschten Stand hochladen. Auf weiteren Geräten mit demselben Google-Konto den Cloud-Stand laden. Erst dann startet die Automatik. Der Abgleich verwendet jeweils einen kompletten Stand und pausiert bei Konflikten.
 - Der lokale Versionsverlauf im Browser speichert den ersten Stand, bis zu 14 Tagesstände vor Änderungen, 12 frühere Bearbeitungen und 6 zusätzliche Sicherungen. Websitedaten zu löschen entfernt auch den Verlauf. Die Abmeldung löscht keine lokalen Rezepte oder Sicherungen. Nur auf persönlichen Geräten anmelden.
 - Für den Betrieb die Haupt-URL https://eatflyride-cpu.github.io/mealprep/ als Redirect URL in Supabase zulassen. Die Tabelle mealprep_data muss durch RLS auf das jeweilige Konto beschränkt sein. Die Kombination aus user_id, category und item_id muss eindeutig sein. Bei Updates müssen revision oder updated_at serverseitig wechseln. Die Hauptversion nutzt settings/snapshot-v3.
+
+## Version 3.1
+
+Die Rezeptsuche berücksichtigt Zutaten. Die Anzahl zählt die Zeilen der Zutatenliste ohne Freitext. Sortierung und Höchstgrenze sind kombinierbar.
+
+Die optionale Berechnung im Rezepteditor verwendet gerundete Schätzwerte. Prüfe Stückgrößen, Rohgewicht und Packungswerte. Eigene Angaben in ingredients[].nutrients enthalten vier Zahlen in der Reihenfolge kcal, Protein, Kohlenhydrate, Fett. Grundlage sind 100 g für g und kg, 100 ml für ml und l, sonst eine angegebene Einheit. autoNutrition aktiviert die Berechnung beim Bearbeiten. Preisangaben bleiben manuell.
