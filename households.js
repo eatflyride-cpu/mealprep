@@ -6,7 +6,7 @@
  dlg.innerHTML='<header><div class="row between"><button data-h="exit" class="ghost">‹ Privat</button><strong>Haushalte</strong><small id="hLive"></small></div><div id="hNav"></div></header><div id="hMsg" role="status"></div><div id="hContent"></div>';
  const el=id=>dlg.querySelector('#'+id),view=el('hContent'),nav=el('hNav'),msg=el('hMsg');
  let group=null,groups=[],uid,section='shopping',week='A',busy=false,reading=false,again=false,stop=null,live=false,editing=false,invite='',generation=0;
- const categories={shopping:'Einkauf',plan:'Wochenplan',recipe:'Rezepte',stock:'Vorrat',people:'Mitglieder',foods:'Zutaten',log:'Aktivität'};
+ const categories={shopping:'Einkauf',plan:'Wochenplan',recipe:'Rezepte',stock:'Vorrat',people:'Mitglieder',foods:'Zutaten',log:'Aktivität',analytics:'Statistik'};
  const codeKey='mp-house-pending';
  let pending='';
  const hash=new URLSearchParams(location.hash.slice(1)).get('haushalt');
@@ -127,13 +127,18 @@
      (manager()?'<details><summary>Budget ändern</summary>'+form('budget',numberField('amount','Euro · leer zum Entfernen',limit??''),'Budget speichern')+'</details>':'')+
      (rows.length?'<details><summary>Packungen prüfen</summary>'+rows.map(r=>empty(FoodCatalog.shoppingLine(r)+(r.pack?' · '+money(r.cost):' · Preis fehlt'))).join('')+'</details>':''));
  }
+ let housePeriod='month';
+ function houseAnalytics(){
+   const A=MealAnalytics,r=A.range(housePeriod,M.today()),events=all('analytics').filter(x=>A.inside(x.body.date,r)),sum=k=>events.filter(x=>x.body.type===k).reduce((n,x)=>n+x.body.amount,0),plans=all('plan'),budget=group.settings?.budget,rows=FoodCatalog.market(all('shopping').map(x=>x.body),{},shared()),persons=group.members.map(m=>({name:m.name,planned:plans.reduce((n,x)=>n+(Number(x.body.split?.[m.id])||0),0),eaten:events.filter(x=>x.body.type==='meal'&&x.body.member===m.id).reduce((n,x)=>n+x.body.amount,0)}));
+   return '<h2>Haushaltsstatistik</h2><div class="hTabs">'+[['7','7 Tage'],['30','30 Tage'],['month','Monat'],['year','Jahr'],['all','Gesamt']].map(([k,l])=>B('analyticsPeriod',l,k,k===housePeriod?'primary':'ghost')).join('')+'</div>'+card('Dokumentierte Ereignisse',empty('Einkäufe: '+(events.some(x=>x.body.type==='purchase')?money(sum('purchase')):'–')+' · Gekocht '+sum('cook')+' · Gegessen '+sum('meal')))+card('Budget der aktuellen Einkaufsliste',empty(FoodCatalog.sums(rows)+(budget!=null?' · Budget '+money(budget):''))+empty('Kein Monatsbudget; tatsächliche Kassenbeträge separat erfassen.'))+card('Portionen je Mitglied',persons.map(v=>empty(v.name+' · '+v.planned+' aktuell geplant · '+v.eaten+' dokumentiert gegessen')).join('')+empty('Nicht aufgeteilte Portionen sind keiner Person zugeordnet. Private Daten bleiben privat.'))+(group.level==='read'?'':form('analyticsEvent','<h3>Ereignis erfassen</h3>'+select('type','Art',[['purchase','Kassenbetrag in €'],['cook','Gekochte Portionen'],['meal','Gegessene Portionen']],'purchase')+input('date','Datum',M.today(),'type="date" required')+numberField('amount','Betrag / Portionen','',true)+select('recipe','Rezept (bei Portionen)',[['','–'],...all('recipe').map(x=>[x.id,x.body.name])],'')+select('member','Mitglied (bei gegessen)',group.members.map(x=>[x.id,x.name]),uid),'Erfassen'))+card('Historie',events.sort((a,b)=>b.body.date.localeCompare(a.body.date)).map(x=>empty(x.body.date+' · '+x.body.name+' · '+(x.body.type==='purchase'?money(x.body.amount):x.body.amount+' Port. '+(x.body.type==='cook'?'gekocht':'gegessen · '+x.body.memberName)))+(group.level==='read'?'':B('analyticsDelete','Entfernen',x.id))).join('')||empty('Noch keine Ereignisse.'));
+ }
  function personFields(b){
    return '<details '+(b.split?'open':'')+'><summary>Portionen aufteilen</summary>'+empty('Wenn ausgefüllt, ersetzt die Summe die Gesamtmenge.')+group.members.map(m=>numberField('member_'+m.id,m.name,b.split?.[m.id]??'')).join('')+'</details>';
  }
  function draw(){
    editing=false;
    nav.innerHTML='<div class="row between">'+B('list',group.name+' ▾','','hName')+B('reload','Aktualisieren','','ghost small')+'</div><div class="hTabs">'+Object.entries(categories).map(([k,v])=>B('tab',v,k,section===k?'primary':'ghost')).join('')+'</div>';
-   const renderers={shopping,plan,recipe:recipes,stock,people,foods:pantry,log:historyView};
+   const renderers={shopping,plan,recipe:recipes,stock,people,foods:pantry,log:historyView,analytics:houseAnalytics};
    view.innerHTML=renderers[section]();
    if(group.level==='read'){
      view.insertAdjacentHTML('afterbegin',empty('Nur Leserechte'));
@@ -226,6 +231,12 @@
  let cartItems=[];
  async function submit(f){
    const data=new FormData(f),v=Object.fromEntries(data),action=f.dataset.task,id=f.dataset.id,x=id?get(id):null;
+   if(action==='analyticsEvent'){
+     const type=v.type,date=v.date,amount=Number(v.amount),r=all('recipe').find(x=>x.id===v.recipe),member=group.members.find(x=>x.id===v.member);
+     if(!MealAnalytics.date(date)||!Number.isFinite(amount)||amount<0||amount>1000000||!['purchase','cook','meal'].includes(type)||type!=='purchase'&&(!r||amount<=0||!Number.isInteger(amount))||type==='meal'&&!member)throw Error('Ereignis prüfen');
+     const body={name:type==='purchase'?'Einkauf':r.body.name,type,date,amount};if(r&&type!=='purchase'){const q=FoodCatalog.quote(r.body,r.body.portions,shared()),m=FoodCatalog.houseMacros(r.body,shared());body.recipe=r.id;body.cost=q.ok?q.used/r.body.portions:null;body.macros=m||null;}if(type==='meal'){body.member=member.id;body.memberName=member.name;}
+     await write([{kind:'analytics',body}],group.rev);return reload();
+   }
    if(action==='permission'||action==='budget'||action==='food'){
      const args={rev:group.rev};
      if(action==='permission')Object.assign(args,{id,level:v.level});
@@ -275,6 +286,8 @@
    await write([x?change(x,body):{kind:action,body}]);await reload();
  }
  async function click(action,id){
+   if(action==='analyticsPeriod'){housePeriod=id;draw();return}
+   if(action==='analyticsDelete'){const x=get(id);if(x?.kind==='analytics'&&confirm('Diesen Statistik-Eintrag entfernen?')){await write([{kind:x.kind,id:x.id,rev:x.rev,drop:true}]);return reload()}return;}
    if(action==='food'){
      const [title,u]=id.split('|'),z=shared()[id]||{};
      return editor('Haushaltszutat',form('food',input('title','Zutatenname',title||'','required maxlength="100" '+(id?'readonly':''))+select('unit','Einheit',Object.keys(MealNutrition.units).filter(k=>!id||k===u).map(k=>[k,k]),u||'g')+numberField('qty','Packungsinhalt',z.qty||'',true)+numberField('eur','Preis in €',z.eur??'',true)+empty('Optional je 100 g, 100 ml oder je Einheit')+['kcal','protein','kh','fat'].map((k,i)=>numberField(k,['kcal','Protein','KH','Fett'][i],z.values?.[i]??'')).join(''),'Für Haushalt speichern'));

@@ -128,3 +128,13 @@ with sync_playwright() as pw:
  assert page.evaluate("""()=>{const r=s.recipes[0],n=MealRecipe46.remember(r,{...r,name:'Geändert'});return n.history[0].recipe.name===r.name&&n.history.length<=5}""")
  assert page.evaluate("MealRecipe46.key('Hähnchen-Pfanne')===MealRecipe46.key('Hahnchen Pfanne')")
  print('PASS recipe 4.6')
+
+ assert page.evaluate("""()=>{const A=MealAnalytics,r={id:'a',name:'A',portions:2,kcal:500,protein:40,kh:20,fat:10,cost:4},run={};A.capture(run,'meal','day-0',r);r.protein=100;return run.mealSnapshots['day-0'].protein===40&&run.mealSnapshots['day-0'].cost===2}""")
+ assert page.evaluate("""()=>{const A=MealAnalytics,d={meals:[{date:'2026-12-01',protein:30,kcal:400},{date:'2026-12-01',protein:null,kcal:null}],cooks:[],costs:[{date:'2026-12-01',buy:10,actual:0}],runs:[],stock:[]},z=A.aggregate(d,A.range('month','2026-12-18'));return z.nutrients.protein.sum===30&&z.nutrients.protein.count===1&&z.amounts.actual.count===1&&z.variance===-10}""")
+ assert page.evaluate("""()=>MealAnalytics.csv([['=HYPERLINK("x")']]).includes("'=HYPERLINK")""")
+ page.evaluate("tab='track';render()")
+ page.get_by_text('Analytics & Statistik',exact=True).wait_for()
+ for label in ['Ernährung','Finanzen','Rezepte','Vorräte','Archiv','Übersicht']:
+  page.locator('#view').get_by_role('button',name=label,exact=True).first.click()
+ assert page.locator('#view').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+ print('PASS analytics 4.7')

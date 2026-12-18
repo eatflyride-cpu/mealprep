@@ -65,3 +65,13 @@ declare g uuid; t text; v jsonb;begin
  perform public.mp_household('leave',jsonb_build_object('group',g));
  assert not public.mp_house_member(g);
 end $$;
+\i tests/analytics-migration.sql
+do $$ begin
+ assert (select count(*) from mp_food.price_history47)=(select count(*) from mp_food.prices);
+ assert not has_table_privilege('authenticated','mp_food.price_history47','select');
+ assert not has_function_privilege('anon','public.mp43_catalog()','execute');
+end $$;
+begin;
+update mp_food.prices set pack=jsonb_set(pack,'{eur}','7'::jsonb) where k='skyr|g';
+do $$ begin assert (select count(*) from mp_food.price_history47 where k='skyr|g')>=2;end $$;
+rollback;
