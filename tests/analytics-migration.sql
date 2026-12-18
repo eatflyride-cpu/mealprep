@@ -32,7 +32,7 @@ alter table mp_house.items add constraint analytics47_body_check check(kind<>'an
  and body->>'date' ~ '^\d{4}-\d{2}-\d{2}$'
  and (body->>'type'='purchase' or ((body->>'amount')::numeric>0 and trunc((body->>'amount')::numeric)=(body->>'amount')::numeric and body->>'recipe' is not null))
  and (body->>'type'<>'meal' or body->>'member' is not null),false));
-create function mp_house.validate_analytics47() returns trigger language plpgsql set search_path='' as $
+create function mp_house.validate_analytics47() returns trigger language plpgsql set search_path='' as $validate$
 begin
  if new.kind<>'analytics' then return new; end if;
  perform (new.body->>'date')::date;
@@ -41,6 +41,6 @@ begin
  if new.body->'cost' is not null and jsonb_typeof(new.body->'cost') not in ('null','number') then raise exception 'Kosten prüfen';end if;
  if jsonb_typeof(new.body->'cost')='number' and (new.body->>'cost')::numeric not between 0 and 1000000 then raise exception 'Kosten prüfen';end if;
  return new;
-end $;
+end $validate$;
 create trigger validate_analytics47 before insert or update on mp_house.items for each row execute function mp_house.validate_analytics47();
 notify pgrst,'reload schema';
