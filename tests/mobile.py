@@ -116,6 +116,7 @@ with sync_playwright() as pw:
   page.wait_for_selector('[data-h=cart]')
   assert next(x for x in group['items'] if x['kind']=='plan')['body']['qty']==2
   click('Zutaten zum Einkauf');click('Auswahl hinzufügen');click('○');click('✓')
+  click('Statistik');field('amount','12.50');click('Erfassen');page.get_by_text('Einkauf · 12,50',exact=False).first.wait_for();
   click('Vorrat');click('+ Vorrat');field('name','Suppe');field('qty','4');click('Speichern')
   click('−1');page.get_by_text('Suppe · 3',exact=False).first.wait_for()
   assert page.locator('#house').evaluate('d=>d.scrollWidth<=d.clientWidth+1')

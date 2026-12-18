@@ -65,6 +65,7 @@ declare g uuid; t text; v jsonb;begin
  perform public.mp_household('leave',jsonb_build_object('group',g));
  assert not public.mp_house_member(g);
 end $$;
+reset role;
 \i tests/analytics-migration.sql
 do $$ begin
  assert (select count(*) from mp_food.price_history47)=(select count(*) from mp_food.prices);
@@ -75,3 +76,28 @@ begin;
 update mp_food.prices set pack=jsonb_set(pack,'{eur}','7'::jsonb) where k='skyr|g';
 do $$ begin assert (select count(*) from mp_food.price_history47 where k='skyr|g')>=2;end $$;
 rollback;
+
+set role authenticated;
+do $$
+declare g uuid;v jsonb;t text;
+begin
+ perform set_config('app.uid','00000000-0000-0000-0000-000000000001',true);
+ g:=(public.mp_household('create','{"title":"Analytics test","nick":"A"}')->>'id')::uuid;
+ perform public.mp_household('write',jsonb_build_object('group',g,'changes','[{"kind":"analytics","body":{"name":"Einkauf","type":"purchase","date":"2026-12-18","amount":12.5}}]'::jsonb));
+ v:=public.mp_household('read',jsonb_build_object('group',g));
+ assert v->'items'->0->'body'->>'amount'='12.5';
+ begin
+  perform public.mp_household('write',jsonb_build_object('group',g,'changes','[{"kind":"analytics","body":{"name":"Einkauf","type":"purchase","date":"2026-12-18","amount":-1}}]'::jsonb));
+  raise exception 'Invalid purchase accepted';
+ exception when check_violation then null;end;
+ t:=public.mp_household('invite',jsonb_build_object('group',g))->>'code';
+ perform set_config('app.uid','00000000-0000-0000-0000-000000000002',true);
+ begin perform public.mp_household('read',jsonb_build_object('group',g));raise exception 'leak';exception when others then if sqlerrm<>'Kein Zugriff' then raise;end if;end;
+ perform public.mp_household('join',jsonb_build_object('nick','B','code',t));
+ perform set_config('app.uid','00000000-0000-0000-0000-000000000001',true);
+ v:=public.mp_household('read',jsonb_build_object('group',g));
+ perform public.mp_household('permission',jsonb_build_object('group',g,'id','00000000-0000-0000-0000-000000000002','level','read','rev',v->'rev'));
+ perform set_config('app.uid','00000000-0000-0000-0000-000000000002',true);
+ begin perform public.mp_household('write',jsonb_build_object('group',g,'changes','[{"kind":"analytics","body":{"name":"Einkauf","type":"purchase","date":"2026-12-18","amount":12.5}}]'::jsonb));raise exception 'leak';exception when others then if sqlerrm<>'Nur Leserechte' then raise;end if;end;
+end $$;
+reset role;
