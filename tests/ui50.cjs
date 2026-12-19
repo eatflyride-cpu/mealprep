@@ -66,3 +66,36 @@ run('UI50.editor()');
 made.find(x=>x.textContent==='↑'&&!x.disabled).onclick();
 assert.equal(steps.value,'Kochen\nSchneiden');
 console.log('PASS editor step reordering');
+run(`
+setTab('shop');
+const list51=currentShop();
+shopToggle51('test');
+assert.equal(list51.checked.test,true);
+restore51();
+assert.equal(list51.checked.test,false);
+shopToggle51('test');
+list51.checked.test=false;
+restore51();
+assert.equal(list51.checked.test,false);
+settings();assert($('#sheet').innerHTML.includes('Was ist neu?'));
+close(false);
+`);
+console.log('PASS 5.1 undo and release notes');
+const household=read('households.js');
+ctx.FormData=class {constructor(f){return Object.entries(f.values)}};
+run(`(async()=>{
+ const group={members:[{id:'a',name:'A'},{id:'b',name:'B'}]},week='A';
+ const r={id:'r',body:s.recipes[0]},all=()=>[r],get=()=>r,shared=()=>({});
+ let result;const write=([x])=>result=x.body,reload=()=>{};
+ ${household.slice(household.indexOf('async function submit('),household.indexOf('async function click('))}
+ const send=(task,values)=>submit({dataset:{task},values});
+ await send('plan',{day:0,recipe:'r',qty:1,member_a:1.3,member_b:0.7});
+ assert.equal(result.qty,2);
+ for(const amount of [1.3,0.7]){
+   await send('analyticsEvent',{type:'meal',recipe:'r',date:'2026-12-19',member:'a',amount});
+   assert.equal(result.amount,amount);
+   assert.equal(MealDiary.unitValues({kcal:500},result.amount).kcal,amount*500);
+ }
+ await assert.rejects(send('analyticsEvent',{type:'meal',recipe:'r',date:'2026-12-19',member:'a',amount:0}));
+ console.log('PASS fractional plans and events');
+})()`).catch(e=>{console.error(e);process.exitCode=1});

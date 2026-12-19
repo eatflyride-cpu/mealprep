@@ -14,6 +14,29 @@ const opts=(values,selected)=>values.map(([id,label])=>`<option value="${esc(id)
 const cat=r=>r.cat==='Vegetarisch'?'veg':r.cat==='Fisch'?'fish':r.cat==='Vegan'?'veg':'meat';
 const catPill=r=>pill(r.cat,cat(r)==='veg'?'accent':'');
 function photo(r,big=false){const cls='photo '+cat(r)+(big?' heroimg':'');if(r.photo)return `<div class="${cls}"><img src="${esc(r.photo)}" alt="${esc(r.name)}" loading="lazy"></div>`;let c=cat(r)==='veg'?'#badb84':cat(r)==='fish'?'#82d2c4':'#e0ad7b';return `<div class="${cls}" role="img" aria-label="Gerichte-Illustration"><svg viewBox="0 0 120 100" fill="none" aria-hidden="true"><ellipse cx="60" cy="78" rx="45" ry="12" fill="#0002"/><circle cx="60" cy="50" r="36" fill="#e1dcc5" stroke="#f6f0dc" stroke-width="2"/><circle cx="60" cy="50" r="28" fill="#b9bca1"/><path d="M39 52q9-14 20-5t18-5q13 6 6 17-11 13-30 9T39 52" fill="${c}"/><path d="M42 43q12-12 25-2M55 61q8-10 23-8" stroke="#64884a" stroke-width="5" stroke-linecap="round"/><circle cx="49" cy="40" r="5" fill="#dc7d50"/><circle cx="75" cy="57" r="5" fill="#dd9c65"/><circle cx="64" cy="38" r="4" fill="#65884f"/><path d="M60 14v7M28 34l7 4M92 34l-7 4" stroke="#fff5" stroke-width="2" stroke-linecap="round"/></svg></div>`}
+let undo51=null;
+function shopToggle51(id){
+ const list=currentShop(),before=!!list.checked[id];
+ list.checked[id]=!before;
+ if(!persist()){list.checked[id]=before;render();return}
+ render();
+ undo51={list,id,before};
+ toast(before?'Wieder offen':'Abgehakt');
+ clearTimeout(toastTimer);
+ const button=document.createElement('button');
+ button.type='button';button.textContent='Rückgängig';button.dataset.act='undo51';
+ $('#toast').append(button);
+ toastTimer=setTimeout(()=>{$('#toast').classList.add('hidden');undo51=null},7000);
+}
+function restore51(){
+ const action=undo51;undo51=null;
+ if(!action)return;
+ const {list,id,before}=action;
+ if(tab!=='shop'||currentShop()!==list||list.checked[id]!==!before)return toast('Liste hat sich geändert.');
+ list.checked[id]=before;
+ if(!persist()){list.checked[id]=!before;render();return}
+ render();toast('Änderung zurückgenommen.');
+}
 function toast(t){$('#toast').textContent=t;$('#toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.add('hidden'),3000)}
 function persist(){try{M.save(s);storageOK=true;return true}catch(e){storageOK=false;toast(!loaded.ok?'Lokale Daten unlesbar. Bitte Backup wiederherstellen.':e.message==='Anderer Tab aktiv'?'Anderer Tab hat Änderungen gespeichert. Bitte Backup exportieren und neu laden.':'Speicher voll oder gesperrt. Bitte Backup exportieren.');return false}}
 function toggleMeal49(w,key){
@@ -229,7 +252,7 @@ function saveStock(form){let f=new FormData(form),id=form.dataset.id||M.uid('sto
 function settings(){
  let hasBeta=false;
  try{hasBeta=!!localStorage.getItem('mp-test-v3-20261217')}catch{}
- show('Einstellungen',`${UI50.settings()}<div class="card"><h3>Mealprep 5.0</h3>${window.houseApi?.user()?'<p class="tiny" style="overflow-wrap:anywhere">Konto-ID '+esc(window.houseApi.user())+'</p>':''}${FoodCatalog.admin()?btn('adminOpen','Administration','','primary'):''}<p class="muted">Nutze die App lokal oder verbinde deine Geräte über dein Google-Konto.</p>${btn('cloud','Konto & Cloud','','primary')}${btn('house','Meine Haushalte','','ghost')}</div><div class="card"><h3>Datensicherung</h3><p class="muted">Deine Rezepte, Wochen, Haken, Bestände, Fotos und Archivdaten werden lokal im verwendeten Browser gespeichert. Die Cloud ist optional. Der Versionsverlauf bleibt auf diesem Gerät. Sichere wichtige Daten zusätzlich als Datei.</p>${btn('versions','Versionsverlauf öffnen','','primary')}${hasBeta?btn('betaImport','Lokalen Beta-Stand übernehmen','','ghost'):''}<div class="actions">${btn('export','Backup exportieren','','primary')}${btn('import','Backup importieren','','ghost')}</div></div><div class="card"><h3>Als App installieren</h3><p class="muted">Auf dem iPhone in Safari öffnen → Teilen → Zum Home-Bildschirm. Auf anderen kompatiblen Browsern kann die App installiert werden. Nach erfolgreicher Zwischenspeicherung läuft sie auch offline.</p>${installPrompt?btn('install','App installieren','','primary'):''}<p class="tiny muted">Eine Offline-Installation benötigt die vollständige PWA über HTTPS (oder localhost). Die einzelne Vorschau-Datei dient nur der lokalen Vorschau.</p></div><div class="card"><h3>Verwaltung</h3><div class="actions">${btn('newweek','Neue Woche','','ghost')}${btn('newrecipe','Neues Rezept','','ghost')}${btn('track','Statistik & Archiv','','ghost')}${s.weeks.length?btn('weekdelete','Alle Wochen löschen','all','danger'):''}</div></div><div class="card"><h3>Über die App</h3><p class="tiny muted">Version 4.5 · 38 Ausgangsrezepte und 16 flexible Wochen. Eigene Pläne verändern nicht die Originaldateien. Nährwerte und Preise sind Schätzwerte; die App dokumentiert Mealprep, nicht deine vollständige Ernährung.</p></div>${btn('resetall','Alle App-Daten auf Ausgangszustand zurücksetzen','','danger')}`,'settings')}
+ show('Einstellungen',`${UI50.settings()}<div class="card"><h3>Mealprep 5.1</h3><details><summary>Was ist neu?</summary><p><b>5.1</b> · Dezimalportionen im Haushalt, Einkaufshaken rückgängig machen, Ladeanzeigen und Update-Hinweise.</p><p><b>5.0</b> · Neues Dashboard, Tagesleiste, Farbschemata, Schrittfolge und Kochmodus.</p><p><b>4.9</b> · Verbesserter Offline-Start und Schutz vor Doppelbuchungen.</p></details>${window.houseApi?.user()?'<p class="tiny" style="overflow-wrap:anywhere">Konto-ID '+esc(window.houseApi.user())+'</p>':''}${FoodCatalog.admin()?btn('adminOpen','Administration','','primary'):''}<p class="muted">Nutze die App lokal oder verbinde deine Geräte über dein Google-Konto.</p>${btn('cloud','Konto & Cloud','','primary')}${btn('house','Meine Haushalte','','ghost')}</div><div class="card"><h3>Datensicherung</h3><p class="muted">Deine Rezepte, Wochen, Haken, Bestände, Fotos und Archivdaten werden lokal im verwendeten Browser gespeichert. Die Cloud ist optional. Der Versionsverlauf bleibt auf diesem Gerät. Sichere wichtige Daten zusätzlich als Datei.</p>${btn('versions','Versionsverlauf öffnen','','primary')}${hasBeta?btn('betaImport','Lokalen Beta-Stand übernehmen','','ghost'):''}<div class="actions">${btn('export','Backup exportieren','','primary')}${btn('import','Backup importieren','','ghost')}</div></div><div class="card"><h3>Als App installieren</h3><p class="muted">Auf dem iPhone in Safari öffnen → Teilen → Zum Home-Bildschirm. Auf anderen kompatiblen Browsern kann die App installiert werden. Nach erfolgreicher Zwischenspeicherung läuft sie auch offline.</p>${installPrompt?btn('install','App installieren','','primary'):''}<p class="tiny muted">Eine Offline-Installation benötigt die vollständige PWA über HTTPS (oder localhost). Die einzelne Vorschau-Datei dient nur der lokalen Vorschau.</p></div><div class="card"><h3>Verwaltung</h3><div class="actions">${btn('newweek','Neue Woche','','ghost')}${btn('newrecipe','Neues Rezept','','ghost')}${btn('track','Statistik & Archiv','','ghost')}${s.weeks.length?btn('weekdelete','Alle Wochen löschen','all','danger'):''}</div></div><div class="card"><h3>Über die App</h3><p class="tiny muted">Version 4.5 · 38 Ausgangsrezepte und 16 flexible Wochen. Eigene Pläne verändern nicht die Originaldateien. Nährwerte und Preise sind Schätzwerte; die App dokumentiert Mealprep, nicht deine vollständige Ernährung.</p></div>${btn('resetall','Alle App-Daten auf Ausgangszustand zurücksetzen','','danger')}`,'settings')}
 
 let recipeImportPending=[];
 function recipeJsonDownload(payload,name){
@@ -378,7 +401,12 @@ document.addEventListener('click',async e=>{
   case'bringShop':bringShop();break;
   case'copyshop':copy(openShopText());break;
   case'shareShop':{let text=openShopText();if(!text){toast('Keine offenen Zutaten.');break}try{if(navigator.share)await navigator.share({title:'Mealprep – Einkaufsliste',text});else copy(text)}catch(e){if(e.name!=='AbortError')copy(text)}break}
-  case'shopcheck':{let c=currentShop();c.checked[id]=!c.checked[id];update();break}
+  case'shopcheck':shopToggle51(id);break;
+  case'undo51':restore51();break;
+  case'reload51':
+   if(modal||document.querySelector('dialog[open]')||draft?.dirty||!storageOK||!navigator.onLine||document.querySelector('[aria-busy="true"]')){toast('Bitte Eingaben abschließen, Speicher und Verbindung prüfen.');break}
+   if(confirm('Jetzt neu laden? Noch nicht gespeicherte Eingaben gehen verloren.'))location.reload();
+   break;
   case'partial':{let c=currentShop(),v=prompt('Vorratsmenge in '+id.split('|')[1],String(c.amounts?.[id]||0));if(v===null)break;let value=Number(v.replace(',','.'));if(!Number.isFinite(value)||value<0)return toast('Menge prüfen');(c.amounts??={})[id]=value;c.pantry[id]=false;update();break}
   case'pantry':{let c=currentShop();if(c.amounts?.[id]){delete c.amounts[id];c.pantry[id]=false;update();break}c.pantry[id]=!c.pantry[id];update();break}
   case'resetshop':if(confirm('Haken und Vorratsmarkierungen dieser Einkaufsliste zurücksetzen?')){s.shopping[M.scope(s,shopMode,shopId)]={checked:{},pantry:{}};update()}break;
@@ -414,7 +442,30 @@ document.addEventListener('change',e=>{let el=e.target;if(el.id==='recipeSort')s
 $('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close()});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-if('serviceWorker' in navigator&&['https:','http:'].includes(location.protocol)&&document.querySelector('link[rel="manifest"]'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline-Speicher nicht verfügbar',e)));
+if('serviceWorker' in navigator&&['https:','http:'].includes(location.protocol)&&document.querySelector('link[rel="manifest"]'))window.addEventListener('load',async()=>{
+ const sw=navigator.serviceWorker;
+ const check=()=>{
+   const channel=new MessageChannel();
+   channel.port1.onmessage=e=>{
+     if(e.data==='mealprep-shell-v510')return;
+     if(/^mealprep-shell-v[0-9]+$/.test(e.data))$('#update51').hidden=false;
+   };
+   sw.controller?.postMessage('version', [channel.port2]);
+ };
+ sw.addEventListener('controllerchange',check);
+ try{
+   const registration=await sw.register('./sw.js');
+   check();
+   let last=Date.now();
+   const poll=()=>{
+     if(document.hidden||!navigator.onLine||Date.now()-last<60000)return;
+     last=Date.now();registration.update().catch(()=>{});
+   };
+   document.addEventListener('visibilitychange',poll);
+   window.addEventListener('online',poll);
+   setInterval(poll,900000);
+ }catch(e){console.warn('Offline-Speicher nicht verfügbar',e)}
+});
 setInterval(tickTimer,500);
 // Persist a successful legacy migration on first load, but do not replace unreadable data.
 if(loaded.ok){

@@ -1,7 +1,10 @@
 /* App shell caching; network-first HTML, immutable versioned assets so updates are picked up. */
-const CACHE='mealprep-shell-v500',FILES=['./','./ui50.js?v=5.0','./index.html','./styles.css?v=5.0','./data.js?v=2.6','./diary.js?v=5.0','./model.js?v=5.0','./bring.js?v=2.6','./extras.js?v=5.0','./recipe-library.js?v=5.0','./recipe46.js?v=5.0','./recipe-transfer.js?v=5.0','./nutrition.js?v=5.0','./analytics.js?v=5.0','./analytics-ui.js?v=5.0','./diary-ui.js?v=5.0','./app.js?v=5.0','./versions.js?v=5.0','./catalog.js?v=5.0','./cloud.js?v=5.0','./households.js?v=5.0','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
+const CACHE='mealprep-shell-v510',FILES=['./','./ui50.js?v=5.1','./index.html','./styles.css?v=5.1','./data.js?v=2.6','./diary.js?v=5.1','./model.js?v=5.1','./bring.js?v=2.6','./extras.js?v=5.1','./recipe-library.js?v=5.1','./recipe46.js?v=5.1','./recipe-transfer.js?v=5.1','./nutrition.js?v=5.1','./analytics.js?v=5.1','./analytics-ui.js?v=5.1','./diary-ui.js?v=5.1','./app.js?v=5.1','./versions.js?v=5.1','./catalog.js?v=5.1','./cloud.js?v=5.1','./households.js?v=5.1','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mealprep-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('message',event=>{
+ if(event.data==='version')event.ports[0]?.postMessage(CACHE);
+});
 const shell=new Set(FILES.map(f=>new URL(f,self.registration.scope).href));
 self.addEventListener('fetch',event=>{
  const req=event.request;

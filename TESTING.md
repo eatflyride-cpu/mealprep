@@ -1,4 +1,4 @@
-# Mealprep 5.0 · Testplan
+# Mealprep 5.1 · Testplan
 
 ## Schnellprüfung
 
@@ -45,3 +45,9 @@ Für den lokalen Browserlauf einen separaten Teststand mit `python -m http.serve
 Am Code-Stand 39c0382 wurden Syntaxprüfung und beide Node-Testreihen bestanden. Der Mobiltest blieb mangels lauffähigem Chromium offen. Echte Geräte, produktive Datenbank, Push-Zustellung und Live-Auslieferung wurden damit nicht bestätigt. Bekannte fachliche Einschränkungen stehen in [FEATURES.md](FEATURES.md).
 
 Für neue Prüfungen Commit, Umgebung, Ergebnis und offene Punkte festhalten. Bei Fehlern Reproduktionsschritte und erwartetes Verhalten ergänzen.
+
+## Prüfstand 5.1
+
+Syntax und beide Node-Reihen bestanden. Zusätzliche Simulationen prüfen Haushaltsaufteilung 1,3 und 0,7, Dezimalereignisse, Einkaufshaken und Versionsnotizen. Die SQL-Prüfung mit temporärer Tabelle ergab 2,0 und wies eine Nullportion ab. Die neue Regel ist in Supabase validiert. Der Mobiltest konnte ohne Chromium nicht starten.
+
+Offen bleiben der vollständige Durchlauf mit zwei Konten bis ins Tagebuch, echte Display- und Tastaturtests sowie Offline- und Update-Tests. Für den Versionswechsel eine 5.1-Seite geöffnet lassen und einen neueren Worker aktivieren. Vor Bestätigung darf kein Neuladen erfolgen. Mit offenem Formular muss der Wechsel blockiert bleiben.

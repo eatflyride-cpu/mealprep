@@ -130,7 +130,7 @@
  let housePeriod='month';
  function houseAnalytics(){
    const A=MealAnalytics,r=A.range(housePeriod,M.today()),events=all('analytics').filter(x=>A.inside(x.body.date,r)),sum=k=>events.filter(x=>x.body.type===k).reduce((n,x)=>n+x.body.amount,0),plans=all('plan'),budget=group.settings?.budget,rows=FoodCatalog.market(all('shopping').map(x=>x.body),{},shared()),persons=group.members.map(m=>({name:m.name,planned:plans.reduce((n,x)=>n+(Number(x.body.split?.[m.id])||0),0),eaten:events.filter(x=>x.body.type==='meal'&&x.body.member===m.id).reduce((n,x)=>n+x.body.amount,0),cost:events.filter(x=>x.body.type==='meal'&&x.body.member===m.id&&A.num(x.body.cost)!=null).reduce((n,x)=>n+x.body.amount*x.body.cost,0),costKnown:events.some(x=>x.body.type==='meal'&&x.body.member===m.id&&A.num(x.body.cost)!=null)}));
-   return '<h2>Haushaltsstatistik</h2><div class="hTabs">'+[['7','7 Tage'],['30','30 Tage'],['month','Monat'],['year','Jahr'],['all','Gesamt']].map(([k,l])=>B('analyticsPeriod',l,k,k===housePeriod?'primary':'ghost')).join('')+'</div>'+card('Dokumentierte Ereignisse',empty('Einkäufe: '+(events.some(x=>x.body.type==='purchase')?money(sum('purchase')):'–')+' · Gekocht '+sum('cook')+' · Gegessen '+sum('meal')))+card('Budget der aktuellen Einkaufsliste',empty(FoodCatalog.sums(rows)+(budget!=null?' · Budget '+money(budget):''))+empty('Kein Monatsbudget; tatsächliche Kassenbeträge separat erfassen.'))+card('Portionen je Mitglied',persons.map(v=>empty(v.name+' · '+v.planned+' aktuell geplant · '+v.eaten+' dokumentiert gegessen · '+(v.costKnown?money(v.cost)+' bekannter Verbrauch':'Verbrauch unbekannt'))).join('')+empty('Nicht aufgeteilte Portionen sind keiner Person zugeordnet. Verbrauchskosten sind keine Schuldenabrechnung. Private Daten bleiben privat.'))+(group.level==='read'?'':form('analyticsEvent','<h3>Ereignis erfassen</h3>'+select('type','Art',[['purchase','Kassenbetrag in €'],['cook','Gekochte Portionen'],['meal','Gegessene Portionen']],'purchase')+input('date','Datum',M.today(),'type="date" required')+numberField('amount','Betrag / Portionen','',true)+select('recipe','Rezept (bei Portionen)',[['','–'],...all('recipe').map(x=>[x.id,x.body.name])],'').replace(' required','')+select('member','Mitglied (bei gegessen)',group.members.map(x=>[x.id,x.name]),uid),'Erfassen'))+card('Historie',events.sort((a,b)=>b.body.date.localeCompare(a.body.date)).map(x=>empty(x.body.date+' · '+x.body.name+' · '+(x.body.type==='purchase'?money(x.body.amount):x.body.amount+' Port. '+(x.body.type==='cook'?'gekocht':'gegessen · '+x.body.memberName)))+(x.body.type==='meal'&&x.body.member===uid?B('diaryImport','Ins private Tagebuch',x.id):'')+(group.level==='read'?'':B('analyticsDelete','Entfernen',x.id))).join('')||empty('Noch keine Ereignisse.'));
+   return '<h2>Haushaltsstatistik</h2><div class="hTabs">'+[['7','7 Tage'],['30','30 Tage'],['month','Monat'],['year','Jahr'],['all','Gesamt']].map(([k,l])=>B('analyticsPeriod',l,k,k===housePeriod?'primary':'ghost')).join('')+'</div>'+card('Dokumentierte Ereignisse',empty('Einkäufe: '+(events.some(x=>x.body.type==='purchase')?money(sum('purchase')):'–')+' · Gekocht '+count(sum('cook'))+' · Gegessen '+count(sum('meal'))))+card('Budget der aktuellen Einkaufsliste',empty(FoodCatalog.sums(rows)+(budget!=null?' · Budget '+money(budget):''))+empty('Kein Monatsbudget; tatsächliche Kassenbeträge separat erfassen.'))+card('Portionen je Mitglied',persons.map(v=>empty(v.name+' · '+count(v.planned)+' aktuell geplant · '+count(v.eaten)+' dokumentiert gegessen · '+(v.costKnown?money(v.cost)+' bekannter Verbrauch':'Verbrauch unbekannt'))).join('')+empty('Nicht aufgeteilte Portionen sind keiner Person zugeordnet. Verbrauchskosten sind keine Schuldenabrechnung. Private Daten bleiben privat.'))+(group.level==='read'?'':form('analyticsEvent','<h3>Ereignis erfassen</h3>'+select('type','Art',[['purchase','Kassenbetrag in €'],['cook','Gekochte Portionen'],['meal','Gegessene Portionen']],'purchase')+input('date','Datum',M.today(),'type="date" required')+numberField('amount','Betrag / Portionen','',true)+select('recipe','Rezept (bei Portionen)',[['','–'],...all('recipe').map(x=>[x.id,x.body.name])],'').replace(' required','')+select('member','Mitglied (bei gegessen)',group.members.map(x=>[x.id,x.name]),uid),'Erfassen'))+card('Historie',events.sort((a,b)=>b.body.date.localeCompare(a.body.date)).map(x=>empty(x.body.date+' · '+x.body.name+' · '+(x.body.type==='purchase'?money(x.body.amount):count(x.body.amount)+' Port. '+(x.body.type==='cook'?'gekocht':'gegessen · '+x.body.memberName)))+(x.body.type==='meal'&&x.body.member===uid?B('diaryImport','Ins private Tagebuch',x.id):'')+(group.level==='read'?'':B('analyticsDelete','Entfernen',x.id))).join('')||empty('Noch keine Ereignisse.'));
  }
  function personFields(b){
    return '<details '+(b.split?'open':'')+'><summary>Portionen aufteilen</summary>'+empty('Wenn ausgefüllt, ersetzt die Summe die Gesamtmenge.')+group.members.map(m=>numberField('member_'+m.id,m.name,b.split?.[m.id]??'')).join('')+'</details>';
@@ -177,7 +177,7 @@
    return '<div class="hTabs">'+weeks.map(w=>B('week','Woche '+w,w,week===w?'primary':'ghost')).join('')+B('addWeek','+ Woche')+'</div>'+
     (all('recipe').length?B('new','+ Gericht','plan','primary'):B('tab','Zuerst ein Rezept teilen','recipe','primary'))+
     (plans().length?B('cart','Zutaten zum Einkauf'):'')+
-    M.DAYS.map((day,i)=>card(day,plans().filter(x=>x.body.day===i).map(x=>'<div class="hLine">'+B('edit',caption(x)+' · '+x.body.qty+' Port.'+(x.body.split?' · '+group.members.filter(m=>x.body.split[m.id]).map(m=>m.name+' '+x.body.split[m.id]).join(', '):''),x.id,'hText')+B('detail','Rezept',x.body.recipe)+B('drop','×',x.id)+'</div>').join('')||empty('Frei'))).join('');
+    M.DAYS.map((day,i)=>card(day,plans().filter(x=>x.body.day===i).map(x=>'<div class="hLine">'+B('edit',caption(x)+' · '+count(x.body.qty)+' Port.'+(x.body.split?' · '+group.members.filter(m=>x.body.split[m.id]).map(m=>m.name+' '+count(x.body.split[m.id])).join(', '):''),x.id,'hText')+B('detail','Rezept',x.body.recipe)+B('drop','×',x.id)+'</div>').join('')||empty('Frei'))).join('');
  }
  function recipes(){
    return '<h2>Gemeinsame Rezepte</h2>'+B('share','Aus Privat teilen','','primary')+B('new','+ Rezept','recipe')+
@@ -200,7 +200,7 @@
    if(kind==='recipe')return recipeEditor(b,x?.id);
    if(kind==='plan'){
      editor('Woche '+(b.week||week),form(kind,select('day','Tag',M.DAYS.map((d,i)=>[String(i),d]),String(b.day??0))+
-       select('recipe','Gericht',all('recipe').map(t=>[t.id,t.body.name]),b.recipe)+qty(b.qty,true)+personFields(b),'Einplanen',x?.id));return;
+       select('recipe','Gericht',all('recipe').map(t=>[t.id,t.body.name]),b.recipe)+numberField('qty','Portionen',b.qty??1,true)+personFields(b),'Einplanen',x?.id));return;
    }
    const stock=kind==='stock';
    editor(stock?'Gefrierschrank':'Einkaufsartikel',form(kind,input('name',stock?'Gericht':'Artikel',b.name,'required maxlength="200"')+
@@ -233,7 +233,7 @@
    const data=new FormData(f),v=Object.fromEntries(data),action=f.dataset.task,id=f.dataset.id,x=id?get(id):null;
    if(action==='analyticsEvent'){
      const type=v.type,date=v.date,amount=Number(v.amount),r=all('recipe').find(x=>x.id===v.recipe),member=group.members.find(x=>x.id===v.member);
-     if(!MealAnalytics.date(date)||!Number.isFinite(amount)||amount<0||amount>1000000||!['purchase','cook','meal'].includes(type)||type!=='purchase'&&(!r||amount<=0||!Number.isInteger(amount))||type==='meal'&&!member)throw Error('Ereignis prüfen');
+     if(!MealAnalytics.date(date)||!Number.isFinite(amount)||amount<0||amount>1000000||!['purchase','cook','meal'].includes(type)||type!=='purchase'&&(!r||amount<0.01||amount>100000)||type==='meal'&&!member)throw Error('Ereignis prüfen');
      const body={name:type==='purchase'?'Einkauf':r.body.name,type,date,amount};if(r&&type!=='purchase'){const q=FoodCatalog.quote(r.body,r.body.portions,shared()),m=FoodCatalog.houseMacros(r.body,shared());body.recipe=r.id;body.cost=q.ok?q.used/r.body.portions:null;body.macros=m||null;}if(type==='meal'){body.member=member.id;body.memberName=member.name;}
      await write([{kind:'analytics',body}],group.rev);return reload();
    }
@@ -278,7 +278,8 @@
    }else if(action==='plan'){
      body={name:get(v.recipe).body.name,week:x?.body.week||week,day:Number(v.day),recipe:v.recipe,qty:Number(v.qty)};
      const split=Object.fromEntries(group.members.map(m=>[m.id,Number(v['member_'+m.id])]).filter(([,q])=>q>0));
-     if(Object.keys(split).length){body.split=split;body.qty=Object.values(split).reduce((a,b)=>a+b,0)}
+     if(Object.keys(split).length){body.split=split;body.qty=Number(Object.values(split).reduce((a,b)=>a+b,0).toFixed(6))}
+     if(!(body.qty>=0.01&&body.qty<=100000)||Object.values(split).some(q=>q<0.01))throw Error('Portionen zwischen 0,01 und 100.000 eingeben.');
    }else if(action==='shopping'||action==='stock'){
      body={name:v.name.trim(),qty:Number(v.qty),unit:v.unit?.trim()||'Port.',done:x?.body.done||false,date:v.date||''};
    }else return;

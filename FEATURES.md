@@ -1,6 +1,6 @@
-# Mealprep 5.0 · Funktionsumfang
+# Mealprep 5.1 · Funktionsumfang
 
-Diese Übersicht beschreibt den Code von Version 5.0. Der [Ausbauplan](ROADMAP.md) führt offene Punkte. Die tatsächliche Verfügbarkeit der Cloud-Funktionen hängt von der Supabase-Konfiguration ab.
+Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.md) führt offene Punkte. Die tatsächliche Verfügbarkeit der Cloud-Funktionen hängt von der Supabase-Konfiguration ab.
 
 ## Privater Bereich
 
@@ -30,6 +30,10 @@ Diese Übersicht beschreibt den Code von Version 5.0. Der [Ausbauplan](ROADMAP.m
 
 - Teilmengen gelten für die Einkaufsliste. Packungsüberschüsse werden nicht automatisch als dauerhafter Zutatenbestand gebucht.
 - Bring! verwendet öffentliche Rezeptdaten. Für gefilterte oder gerundete Mengen die offene Packungsliste kopieren.
-- Dezimalanteile können im Plan eingegeben werden. Die Haushaltserfassung für gegessene und gekochte Portionen verlangt ganze Zahlen.
+- Haushaltsplan und Essensereignisse unterstützen Dezimalportionen ab 0,01. Der Import ins eigene Tagebuch bleibt manuell.
 - Tagebuchdurchschnitte beziehen sich auf erfasste Tage mit bekannten Werten. Die Mealprep-Statistik und das persönliche Tagebuch haben unterschiedliche Datenquellen.
 - Qualitätsrichtwerte sind keine Haltbarkeitsgarantie. Timer und Vorratshinweise bieten keine zuverlässigen Hintergrundbenachrichtigungen.
+
+## Bedienhilfen ab 5.1
+
+Einkaufshaken der privaten Liste lassen sich sieben Sekunden lang zurücknehmen. Konto und Haushalt zeigen laufende Ladevorgänge an. Die Einstellungen enthalten Versionsnotizen. Ab 5.1 erkennt die App neue Service-Worker-Versionen und bietet einen bestätigten Neustart an.

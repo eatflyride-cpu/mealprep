@@ -6,10 +6,12 @@ Planungsstand nach dem [Funktionsabgleich](FEATURES.md). Die Nummern ab 5.1 sind
 
 - [ ] Mobile Breiten, Tastatur, Dialoge und beide Farbschemata prüfen. Überläufe und Kontrastprobleme beheben.
 - [ ] Dezimalportionen zwischen Haushaltsplan, Server, Statistik und Tagebuch durchgängig unterstützen. Testfall mit 1,3 und 0,7 Portionen bei insgesamt zwei Portionen.
-- [ ] Rückgängig-Funktion über Vorratsbuchungen hinaus erweitern und Ladezustände vereinheitlichen.
+- [x] Rückgängig-Funktion über Vorratsbuchungen hinaus erweitern und Ladezustände vereinheitlichen.
 - [ ] Update-Hinweis und Versionsänderungen in der App anzeigen. Offene Eingaben beim Wechsel schützen.
 - [ ] Offline-Start, Wiederverbindung und Versionswechsel im Browser prüfen.
 - [x] Projektwissen und Entwicklungsregeln im Repository festhalten.
+
+Umgesetzt, aber noch nicht vollständig am Gerät geprüft sind die Dezimalportionen, mobile Layoutanpassungen und der Update-Hinweis mit Bestätigung. Siehe [Prüfstand](TESTING.md).
 
 ## Weitere geplante Versionen
 

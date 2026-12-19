@@ -162,3 +162,25 @@ header.top{padding-bottom:14px}
 .order50{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
 .order50 button{font-size:18px;padding:4px;width:44px}
 @media(min-width:740px){.preview50 li{position:relative;padding-right:116px;min-height:64px}.order50{position:absolute;right:10px;top:4px}}
+
+/* 5.1 */
+#update51[hidden]{display:none}
+#update51 button{margin:6px}
+#toast{max-width:94vw;width:max-content}
+#toast button{margin-left:10px;background:var(--panel);color:var(--text)}
+#house[aria-busy=true]::before,#mealCloud[aria-busy=true]::before{content:"Wird geladen …";display:block;color:var(--accent);padding:6px 0}
+#house .hLine>*{min-width:0;overflow-wrap:anywhere}
+#house .hLine .hText{flex:1}
+.sheet,dialog{overscroll-behavior:contain;scroll-padding-bottom:84px}
+@media(max-width:480px){
+ .sheet,dialog{max-height:92dvh}
+ .editor50{flex-wrap:wrap}
+ .editor50 button{min-width:0}
+ .sheet input:not([type=checkbox]),.sheet select,.sheet textarea,dialog input,dialog select,dialog textarea{font-size:16px}
+ .bottom button{min-height:54px}
+ .presets50{flex-wrap:wrap}
+ #recipeForm .actions:last-child{bottom:0}
+}
+@media(max-height:500px){
+ .editor50,#recipeForm .actions:last-child{position:static}
+}

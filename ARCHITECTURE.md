@@ -1,4 +1,4 @@
-# Mealprep 5.0 · Architektur
+# Mealprep 5.1 · Architektur
 
 Die Web-App wird statisch über GitHub Pages ausgeliefert. [index.html](index.html) lädt klassische JavaScript-Dateien in festgelegter Reihenfolge. Es gibt keinen Build-Schritt für die Oberfläche. Die Module teilen sich globale Bindungen. Beim Verschieben von Skripten den ersten Aufruf von render und die Initialisierung des Katalogs prüfen.
 
@@ -28,3 +28,7 @@ Die Web-App wird statisch über GitHub Pages ausgeliefert. [index.html](index.ht
 - Hinweise zur Einrichtung in der [README](README.md) sind historisch. Für aktuelle RPC-Namen und Datenformate den Code und die zugehörigen Migrationen prüfen.
 - Der Service Worker lädt Seiten bevorzugt aus dem Netz und versionierte Dateien bevorzugt aus dem Cache. Bei Änderungen die URLs in index.html und sw.js gemeinsam aktualisieren und die Cache-Version erhöhen.
 - App-Cache, privater Versionsverlauf und serverseitige Datensätze haben unterschiedliche Lebenszyklen. Eine Abmeldung entfernt lokale Daten nicht.
+
+## Änderungen in 5.1
+
+Die [Migration](supabase/migrations/20261219185556_mealprep_fractional_portions_v51.sql) ersetzt die Ganzzahlprüfung für Haushaltsereignisse. Beim nächsten Release die erwartete Cache-Kennung in app.js zusammen mit CACHE in sw.js ändern. Versionsmeldungen laufen über MessageChannel. Kein automatisches Neuladen bei einem Controllerwechsel.

@@ -2,7 +2,12 @@
 
 Aus der Git-Historie rekonstruierte Meilensteine. Die Einträge beschreiben Repository-Stände. Angaben zur Live-Auslieferung sind separat zu prüfen.
 
-## Noch ohne neue App-Version
+## 5.1
+
+- Dezimalportionen im Haushalt einschließlich Datenbankprüfung und formatierter Statistik.
+- Einkaufshaken rückgängig machen, Ladehinweise, mobile CSS-Anpassungen, Versionsnotizen und Update-Hinweis für Folgereleases.
+
+## Dokumentation nach 5.0
 
 - Funktionsübersicht, Roadmap, Architektur, Testanleitung, Änderungsverlauf und Arbeitsregeln ergänzt. Keine Änderung an App oder Nutzerdaten.
 

@@ -53,12 +53,12 @@
  }
  async function run(fn){
    if(waiting)return;
-   waiting=true;display();msg.textContent='Verbindung läuft …';
+   waiting=true;d.setAttribute("aria-busy","true");display();msg.textContent='Verbindung läuft …';
    try{
      const result=navigator.locks?await navigator.locks.request(M.KEY+'-lock',fn):await fn();
      status(result||'');
    }catch(e){status(e.name==='TypeError'||e.name==='TimeoutError'?'Keine Verbindung · Änderungen bleiben lokal. Neuer Versuch automatisch.':e.message)}
-   finally{waiting=false;display()}
+   finally{waiting=false;d.removeAttribute("aria-busy");display()}
  }
  const table='/rest/v1/mealprep_data';
  const snapshotQuery=()=>'?category=eq.settings&item_id=eq.snapshot-v3&user_id=eq.'+session.user.id;

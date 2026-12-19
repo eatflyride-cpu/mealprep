@@ -112,9 +112,9 @@ with sync_playwright() as pw:
   click('Rezepte');click('Aus Privat teilen');click('Vorschau');click('Gemeinsam speichern')
   click('Ansehen');click('‹ Zurück')
   assert 'PRIVATE-NOTE' not in json.dumps(group)
-  click('Wochenplan');click('+ Gericht');field('qty','3');page.get_by_text('Portionen aufteilen',exact=True).click();field('member_user','2');click('Einplanen')
+  click('Wochenplan');click('+ Gericht');field('qty','3');page.get_by_text('Portionen aufteilen',exact=True).click();field('member_user','1.3');click('Einplanen')
   page.wait_for_selector('[data-h=cart]')
-  assert next(x for x in group['items'] if x['kind']=='plan')['body']['qty']==2
+  assert next(x for x in group['items'] if x['kind']=='plan')['body']['qty']==1.3
   click('Zutaten zum Einkauf');click('Auswahl hinzufügen');click('○');click('✓')
   click('Statistik');field('amount','12.50');click('Erfassen');page.get_by_text('Einkauf · 12,50',exact=False).first.wait_for();
   click('Vorrat');click('+ Vorrat');field('name','Suppe');field('qty','4');click('Speichern')
