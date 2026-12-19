@@ -14,7 +14,7 @@ const MealDiary=(()=>{
    if(!d||typeof d!=='object'||Array.isArray(d)||!(d.owner==null||id(d.owner))||!Array.isArray(d.goals)||!Array.isArray(d.entries)||!Array.isArray(d.overrides)||d.goals.length>10000||d.entries.length>50000||d.overrides.length>50000)throw Error('Ungültiges Ernährungstagebuch');
    const unique=(rows,k)=>new Set(rows.map(v=>v[k])).size===rows.length;
    if(!d.goals.every(v=>v&&date(v.date)&&values(v))||!unique(d.goals,'date'))throw Error('Ungültige Ernährungsziele');
-   if(!d.entries.every(v=>v&&id(v.id)&&date(v.date)&&validGroup(v.group)&&text(v.name)&&v.name.trim()&&num(v.qty,100000)&&v.qty>0&&text(v.unit,40)&&v.unit.trim()&&values(v)&&['manual','recipe','catalog','household'].includes(v.source)&&(v.ref==null||id(v.ref)))||!unique(d.entries,'id')||!unique(d.entries.filter(v=>v.source==='household'),'ref'))throw Error('Ungültige Tagebucheinträge');
+   if(!d.entries.every(v=>v&&id(v.id)&&date(v.date)&&validGroup(v.group)&&text(v.name)&&v.name.trim()&&num(v.qty,100000)&&v.qty>0&&text(v.unit,40)&&v.unit.trim()&&values(v)&&['manual','recipe','catalog','household'].includes(v.source)&&(v.source==='household'?id(v.ref):v.ref==null||id(v.ref)))||!unique(d.entries,'id')||!unique(d.entries.filter(v=>v.source==='household'),'ref'))throw Error('Ungültige Tagebucheinträge');
    if(!d.overrides.every(v=>v&&id(v.id)&&typeof v.hidden==='boolean'&&(v.date==null||date(v.date))&&(v.group==null||validGroup(v.group))&&(v.qty==null||num(v.qty,100000)&&v.qty>0))||!unique(d.overrides,'id'))throw Error('Ungültige Verknüpfungen');
    return d;
  };
@@ -44,6 +44,6 @@ const MealDiary=(()=>{
  function period(s,d,mode){const first=mode==='week'?move(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7)):d.slice(0,7)+'-01',last=mode==='week'?move(first,6):new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).toISOString().slice(0,10);const rows=all(s),days=[];for(let day=first;day<=last;day=move(day,1))days.push(daily(s,day,rows));return {first,last,days}}
  function accessible(s,uid){return !state(s).owner||!uid||state(s).owner===uid}
  function draft(s,uid){if(!accessible(s,uid))throw Error('Dieses Ernährungstagebuch gehört zu einem anderen Konto. Bitte den eigenen Cloud-Stand laden.');const d=JSON.parse(JSON.stringify(state(s)));if(uid&&!d.owner)d.owner=uid;return d}
- function addEntry(d,v){if(v.source==='household'&&d.entries.some(e=>e.source==='household'&&e.ref===v.ref))return false;const i=d.entries.findIndex(e=>e.id===v.id);if(i<0)d.entries.push(v);else d.entries[i]=v;validate(d);return true}
+ function addEntry(d,v){if(v.source==='household'&&d.entries.some(e=>e.source==='household'&&e.ref===v.ref&&e.id!==v.id))return false;const i=d.entries.findIndex(e=>e.id===v.id);if(i<0)d.entries.push(v);else d.entries[i]=v;validate(d);return true}
  return {keys,groups,num,date,move,empty,state,validate,unitValues,linked,all,goal,totals,daily,period,accessible,draft,addEntry};
 })();
