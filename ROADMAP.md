@@ -17,7 +17,7 @@ Umgesetzt, aber noch nicht vollständig am Gerät geprüft sind die Dezimalporti
 
 | Ziel | Neue Funktionen | Abnahmekriterium |
 | --- | --- | --- |
-| 5.2 Wochenplangenerator | Rezeptfilter, Ziele, Zeit, Budget, Ausschlüsse, Kochhistorie und Tiefkühlportionen kombinieren | Fixierte Gerichte bleiben beim Neuberechnen stehen. Unerfüllbare Vorgaben und fehlende Preise werden sichtbar. |
+| 5.2 Wochenplangenerator (implementiert, Mobiltest offen) | Rezeptfilter, Ziele, Zeit, Budget, Ausschlüsse, Kochhistorie und Tiefkühlportionen kombinieren | Fixierte Gerichte bleiben beim Neuberechnen stehen. Unerfüllbare Vorgaben und fehlende Preise werden sichtbar. |
 | 5.3 Ernährungstagebuch | Barcode und Open Food Facts, Favoriten, zuletzt verwendet, Kopieren, Vorlagen und Wochenbudget | Eine gespeicherte Mahlzeit lässt sich auf einen anderen Tag kopieren und unabhängig bearbeiten. |
 | 5.4 Haushalt | Wünsche, Abstimmung, Einkaufszuständigkeiten, persönliche Ausschlüsse und optionale automatische Tagebuchübernahme | Wiederholter Abgleich erzeugt keine doppelten Einträge. Private Ziele bleiben privat. |
 | 5.5 Körperentwicklung | Gewicht, Körperfett, Muskelmasse, Trainings- und Ruhetage sowie langfristige Zielerreichung | Frühere Messungen und Ziele bleiben nach Änderungen nachvollziehbar. |

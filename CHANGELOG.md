@@ -2,6 +2,10 @@
 
 Aus der Git-Historie rekonstruierte Meilensteine. Die Einträge beschreiben Repository-Stände. Angaben zur Live-Auslieferung sind separat zu prüfen.
 
+## 5.2
+
+- Privater Wochenplangenerator mit Vorschau, Tagesfixierung, Ernährungsfiltern, Budget, Zeitlimit und Ausschlüssen. Tiefkühlportionen bleiben im Essensplan und entfallen beim Einkauf.
+
 ## 5.1
 
 - Dezimalportionen im Haushalt einschließlich Datenbankprüfung und formatierter Statistik.

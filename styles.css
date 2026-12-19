@@ -184,3 +184,8 @@ header.top{padding-bottom:14px}
 @media(max-height:500px){
  .editor50,#recipeForm .actions:last-child{position:static}
 }
+#result52{scroll-margin-top:72px}
+#options52 input[type=checkbox],#result52 input[type=checkbox]{accent-color:var(--accent);height:21px;vertical-align:middle}
+#options52>label{padding:5px 0}
+#result52 .item{cursor:pointer}
+@media(max-width:390px){#options52 .form-grid{grid-template-columns:1fr}}

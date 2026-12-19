@@ -17,7 +17,7 @@ const MealExtras=(function extras(M){
  function lockStock(s,id){for(const e of s.stockHistory||[])if(e.stockId===id)e.locked=true}
  function canUndo(s,event){const x=s.stock.find(x=>x.id===event.stockId);return !!x&&!event.locked&&!event.undone&&x.qty===event.after&&(s.stockHistory||[]).find(e=>e.stockId===event.stockId&&!e.undone)?.id===event.id}
  function undoStock(s,id){const e=(s.stockHistory||[]).find(x=>x.id===id);if(!e||!canUndo(s,e))return false;s.stock.find(x=>x.id===e.stockId).qty=e.before;e.undone=true;return true}
- function swapDays(w,run,a,b){if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>6||b>6||a===b)return false;[w.days[a],w.days[b]]=[w.days[b],w.days[a]];if(run){for(const map of [run.eaten,run.mealDates,run.mealSnapshots])if(map){const ka="day-"+a,kb="day-"+b,va=map[ka],vb=map[kb];delete map[ka];delete map[kb];if(vb!==undefined)map[ka]=vb;if(va!==undefined)map[kb]=va}}return true}
+ function swapDays(w,run,a,b){if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>6||b>6||a===b)return false;[w.days[a],w.days[b]]=[w.days[b],w.days[a]];if(w.frozen)[w.frozen[a],w.frozen[b]]=[w.frozen[b],w.frozen[a]];if(run){for(const map of [run.eaten,run.mealDates,run.mealSnapshots])if(map){const ka="day-"+a,kb="day-"+b,va=map[ka],vb=map[kb];delete map[ka];delete map[kb];if(vb!==undefined)map[ka]=vb;if(va!==undefined)map[kb]=va}}return true}
  const validDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x);
  function stats(s,period="all",today=M.today()){
   const inRange=d=>period==="all"||validDate(d)&&(period==="month"?d.slice(0,7)===today.slice(0,7):period==="year"?d.slice(0,4)===today.slice(0,4):d.slice(0,7)===period);

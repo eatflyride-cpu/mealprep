@@ -99,3 +99,35 @@ run(`(async()=>{
  await assert.rejects(send('analyticsEvent',{type:'meal',recipe:'r',date:'2026-12-19',member:'a',amount:0}));
  console.log('PASS fractional plans and events');
 })()`).catch(e=>{console.error(e);process.exitCode=1});
+run(`
+const state52=M.initial(),opts52={days:7,count:3,exclude:'Thunfisch',stock:true,recent:true,kcal:null,protein:null};
+const preview=Planner52.generate(state52,opts52);
+assert.equal(preview.days.length,7);
+assert.equal(new Set(preview.days).size,3);
+const locked52=preview.days[2];
+assert.equal(Planner52.generate(state52,opts52,[null,null,locked52]).days[2],locked52);
+assert.throws(()=>Planner52.generate(state52,{...opts52,protein:999999}));
+const one52=state52.recipes[0];
+state52.stock=[{recipeId:one52.id,qty:1}];
+const cold=Planner52.generate(state52,{...opts52,days:1,count:1,exclude:'',minutes:0,budget:0},[one52.id]);
+assert(cold.frozen[0]);assert.equal(cold.q.buy,0);
+const w52={id:'w52',label:'Test',days:cold.days,frozen:cold.frozen,batches:{},note:''};
+state52.stock=[];state52.weeks.push(w52);state52.activeWeek=w52.id;M.run(state52,w52);
+assert.equal(M.shoppingItems(state52,'week').length,0);
+assert.equal(M.slots(w52).length,1);
+assert(M.week(M.importBackup(state52)).frozen[0]);
+X.swapDays(w52,null,0,1);assert(w52.frozen[1]);
+w52.days[0]=one52.id;assert.equal(M.batchCount(w52,one52.id),1);
+assert(M.shoppingItems(state52,'week').length>0);
+console.log('PASS 5.2',preview.q.buy,preview.q.time);
+`);
+run(`
+open52();assert($('#sheet').innerHTML.includes('options52'));close(false);
+const exact52={...opts52,days:1,count:1,exclude:'',stock:false};
+const id52=one52.id;
+const calc52=Planner52.generate(state52,exact52,[id52]).q;
+if(calc52.time>0)assert.throws(()=>Planner52.generate(state52,{...exact52,minutes:0},[id52]));
+if(calc52.buy>0)assert.throws(()=>Planner52.generate(state52,{...exact52,budget:0},[id52]));
+assert.throws(()=>Planner52.generate(state52,{...exact52,exclude:one52.name.split(',')[0]},[id52]));
+console.log('PASS 5.2 dialog and limits');
+`);

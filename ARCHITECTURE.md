@@ -1,4 +1,4 @@
-# Mealprep 5.1 · Architektur
+# Mealprep 5.2 · Architektur
 
 Die Web-App wird statisch über GitHub Pages ausgeliefert. [index.html](index.html) lädt klassische JavaScript-Dateien in festgelegter Reihenfolge. Es gibt keinen Build-Schritt für die Oberfläche. Die Module teilen sich globale Bindungen. Beim Verschieben von Skripten den ersten Aufruf von render und die Initialisierung des Katalogs prüfen.
 
@@ -32,3 +32,7 @@ Die Web-App wird statisch über GitHub Pages ausgeliefert. [index.html](index.ht
 ## Änderungen in 5.1
 
 Die [Migration](supabase/migrations/20261219185556_mealprep_fractional_portions_v51.sql) ersetzt die Ganzzahlprüfung für Haushaltsereignisse. Beim nächsten Release die erwartete Cache-Kennung in app.js zusammen mit CACHE in sw.js ändern. Versionsmeldungen laufen über MessageChannel. Kein automatisches Neuladen bei einem Controllerwechsel.
+
+## 5.2 · Planer
+
+[planner52.js](planner52.js) verwendet die Rezeptfilter und Kochhistorie, prüft bis zu 24 Kandidaten mit MealAnalytics.planQuote und verändert den privaten Stand erst über save52 in app.js. Das optionale boolesche Wochenfeld frozen hat sieben Positionen. Alte Wochen ohne Feld bleiben gültig. MealModel.slots behält Mahlzeiten, batchIds und plannedCount rechnen nur frische Portionen. MealExtras.swapDays verschiebt die Markierungen mit. Keine Änderung der Haushaltsdatenbank.

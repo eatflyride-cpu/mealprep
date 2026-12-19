@@ -1,4 +1,4 @@
-# Mealprep 5.1 · Funktionsumfang
+# Mealprep 5.2 · Funktionsumfang
 
 Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.md) führt offene Punkte. Die tatsächliche Verfügbarkeit der Cloud-Funktionen hängt von der Supabase-Konfiguration ab.
 
@@ -37,3 +37,11 @@ Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.m
 ## Bedienhilfen ab 5.1
 
 Einkaufshaken der privaten Liste lassen sich sieben Sekunden lang zurücknehmen. Konto und Haushalt zeigen laufende Ladevorgänge an. Die Einstellungen enthalten Versionsnotizen. Ab 5.1 erkennt die App neue Service-Worker-Versionen und bietet einen bestätigten Neustart an.
+
+## 5.2 · Plan → Woche generieren
+
+Erstellt eine private Woche mit einer Mahlzeit pro Tag ab Montag. Die Gerichtezahl ist ein Wunsch. Optional gelten Obergrenzen für kcal je Portion, Packungskosten und Kochzeit sowie ein Proteinminimum je Portion. Ein Drittel der aktuellen Tagesziele lässt sich als editierbarer Startwert einsetzen. Kommagetrennte Ausschlüsse prüfen Titel, Zutaten und Freitext per Textsuche. Das ist keine Allergieprüfung.
+
+Haken fixieren Gerichte für den nächsten Vorschlag. Die Suche bevorzugt Tiefkühlbestand und auf Wunsch länger nicht gekochte Gerichte. ❄ kennzeichnet eine vorhandene Portion. Der Bestand wird weder reserviert noch automatisch entnommen. Bei mehreren Wochen und Wiederholungen selbst prüfen. Beim Wechsel eines Gerichts im Editor entfällt dessen Markierung.
+
+Die Vorschau kalkuliert ganze Packungen ohne Freitext und einmal die Rezeptzeit je frisch gekochtem Gericht. Bei aktivem Limit werden Vorschläge mit unbekanntem entsprechenden Wert verworfen. Die begrenzte Suche kann eine mögliche Kombination übersehen. Erst die Bestätigung legt eine neue Woche an.

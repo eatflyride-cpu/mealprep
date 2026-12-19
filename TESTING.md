@@ -1,4 +1,4 @@
-# Mealprep 5.1 · Testplan
+# Mealprep 5.2 · Testplan
 
 ## Schnellprüfung
 
@@ -51,3 +51,7 @@ Für neue Prüfungen Commit, Umgebung, Ergebnis und offene Punkte festhalten. Be
 Syntax und beide Node-Reihen bestanden. Zusätzliche Simulationen prüfen Haushaltsaufteilung 1,3 und 0,7, Dezimalereignisse, Einkaufshaken und Versionsnotizen. Die SQL-Prüfung mit temporärer Tabelle ergab 2,0 und wies eine Nullportion ab. Die neue Regel ist in Supabase validiert. Der Mobiltest konnte ohne Chromium nicht starten.
 
 Offen bleiben der vollständige Durchlauf mit zwei Konten bis ins Tagebuch, echte Display- und Tastaturtests sowie Offline- und Update-Tests. Für den Versionswechsel eine 5.1-Seite geöffnet lassen und einen neueren Worker aktivieren. Vor Bestätigung darf kein Neuladen erfolgen. Mit offenem Formular muss der Wechsel blockiert bleiben.
+
+## 5.2
+
+Node-Tests in tests/ui50.cjs prüfen Fixierungen, unerfüllbares Proteinminimum, reine Tiefkühlwoche, Backup, Tausch und gemischte Kochmengen. Im Browser noch prüfen, ob Tagesziele übernommen werden, fixierte Tage nach Filterwechsel erhalten bleiben, Abbrechen keine Daten ändert und eine neue Woche nach Neuladen offline erhalten bleibt. Chromium fehlt in der Testumgebung.
