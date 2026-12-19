@@ -42,7 +42,7 @@ function request(path,mode='cors'){
  let result;handlers.fetch({request:{method:'GET',mode,url:new URL(path,'https://example.org/mealprep/').href},respondWith:p=>result=p});return result;
 }
 (async()=>{
- assert.equal(await request('app.js?v=4.9'),'cached');assert.equal(requests,0);
+ assert.equal(await request(read('index.html').match(/src="(app\.js[^"]+)/)[1]),'cached');assert.equal(requests,0);
  assert.equal(await request('?code=test','navigate'),'cached');assert.equal(requests,1);
  assert.equal(request('https://example.net/private'),undefined);
  assert.equal(request('cloud.js?token=private'),undefined);

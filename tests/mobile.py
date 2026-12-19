@@ -184,3 +184,22 @@ with sync_playwright() as pw:
  page.get_by_text('Testgetränk',exact=True).wait_for()
  assert page.evaluate("MealDiary.state(s).goals.some(v=>v.kcal===2000)")
  print('PASS diary persistence and duplicate protection')
+ # 5.0 mobile navigation, editor and persisted appearance
+ page.evaluate("setTab('home')")
+ page.click('[data-act=settings]')
+ page.click('[data-act=appearance][data-id=light]')
+ assert page.evaluate("document.documentElement.dataset.theme==='light'")
+ page.reload()
+ assert page.evaluate("document.documentElement.dataset.theme==='light'")
+ page.click('#nav [data-id=recipes]')
+ page.click('[data-act=newrecipe]')
+ page.locator('#recipeForm [name=steps]').fill('Schneiden\nKochen')
+ page.get_by_role('button',name='Schritt 2 nach oben',exact=True).click()
+ assert page.locator('#recipeForm [name=steps]').input_value()=='Kochen\nSchneiden'
+ page.click('#sheet [data-act=close]')
+ for width in [320,375,430,900]:
+  page.set_viewport_size(dict(width=width,height=800))
+  for section in ['home','plan','diary','recipes','shop','stock']:
+   page.click('#nav [data-id='+section+']')
+   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,section)
+ print('PASS 5.0 navigation, theme persistence, editor and widths')

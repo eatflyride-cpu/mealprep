@@ -36,7 +36,7 @@
    q('#mpLoad').disabled=waiting||!row||!storageOK;
    q('#mpUpload').disabled=waiting||row===undefined||!storageOK;
  }
- function clear(){localStorage.removeItem(authKey);paused=false;session=null;row=undefined;}
+ function clear(){localStorage.removeItem(authKey);paused=false;session=null;row=undefined;if(tab==='home'&&MealDiary.state(s).owner)render();}
  async function api(path,method='GET',body){
    const headers={apikey,'Content-Type':'application/json'};
    if(session&&!path.includes('/token?'))headers.Authorization='Bearer '+session.access_token;
@@ -130,7 +130,7 @@
  function remember(auth){
    const value={access_token:auth.access_token,refresh_token:auth.refresh_token,
      expires:Date.now()+1000*(auth.expires_in||3600),user:{id:auth.user.id,email:auth.user.email,name:auth.user.user_metadata?.full_name||auth.user.user_metadata?.name}};
-   localStorage.setItem(authKey,JSON.stringify(value));session=value;
+   localStorage.setItem(authKey,JSON.stringify(value));session=value;if(tab==='home'&&MealDiary.state(s).owner)render();
  }
  function current(){
    if(!storageOK||!seen)throw Error('Lokalen Speicher prüfen.');
@@ -312,5 +312,6 @@
    if(!session)throw Error('Anmeldung erforderlich');
    return api('/rest/v1/rpc/mp41_edit','POST',{food,expected});
  };
+ if(tab==='home'&&MealDiary.state(s).owner)render();
  finishLogin();
 })();
