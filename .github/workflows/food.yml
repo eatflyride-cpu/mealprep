@@ -1,7 +1,7 @@
 name: Verify v4
 on:
   push:
-    branches: [verify-meals-45*, verify-meals-47*]
+    branches: [verify-meals-45*, verify-meals-47*, verify-meals-48*]
 permissions:
   contents: read
 jobs:

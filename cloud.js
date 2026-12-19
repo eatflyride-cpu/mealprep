@@ -149,6 +149,7 @@
  function editing(){return modal||document.activeElement?.matches('input,textarea,select,[contenteditable=true]')}
  async function pull(manual){
    const next=M.importBackup(row.data),value=JSON.stringify(next),digest=await hashOf(value);
+   if(!MealDiary.accessible(next,session.user.id))throw Error('Ernährungstagebuch gehört einem anderen Konto.');
    current();
    if(editing())return 'Änderungen ausstehend. Bitte Bearbeitung abschließen.';
    if(raw()!==startValue)return 'Lokale Änderung erkannt. Bitte erneut versuchen.';
@@ -164,6 +165,7 @@
  }
  async function push(manual){
    const value=raw(),data=M.importBackup(JSON.parse(value)),digest=await hashOf(value);
+   if(!MealDiary.accessible(data,session.user.id))throw Error('Lokales Ernährungstagebuch gehört einem anderen Konto. Bitte eigenen Cloud-Stand laden.');
    current();
    if(manual&&!confirm('Dieses Gerät mit '+session.user.email+' synchronisieren? '+(row?'Die gesamte Cloud-Version '+row.revision+' wird ersetzt.':'Die lokalen Daten werden hochgeladen.')))return 'Abgebrochen';
    const previous=row;
