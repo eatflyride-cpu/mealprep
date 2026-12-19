@@ -1,0 +1,30 @@
+# Mealprep 5.0 · Architektur
+
+Die Web-App wird statisch über GitHub Pages ausgeliefert. [index.html](index.html) lädt klassische JavaScript-Dateien in festgelegter Reihenfolge. Es gibt keinen Build-Schritt für die Oberfläche. Die Module teilen sich globale Bindungen. Beim Verschieben von Skripten den ersten Aufruf von render und die Initialisierung des Katalogs prüfen.
+
+## Wegweiser
+
+| Dateien | Aufgabe und Abhängigkeiten |
+| --- | --- |
+| [app.js](app.js), [ui50.js](ui50.js), [styles.css](styles.css) | Zustand s, Ansichten, Formulare, Ereignisse und Darstellung. UI50 setzt das Farbschema im Kopf der Seite und ruft die übrigen Funktionen erst später auf. |
+| [data.js](data.js), [model.js](model.js), [extras.js](extras.js) | Standardrezepte, Validierung, Migration, Wochen und Durchläufe, Portionsskalierung, Einkaufslisten, Vorratsbewegungen und Tags |
+| [recipe-library.js](recipe-library.js), [recipe-transfer.js](recipe-transfer.js), [recipe46.js](recipe46.js) | Filter, Sortierung, JSON-Format, Importkonflikte, strukturierte Webrezepte und Rezeptverlauf |
+| [nutrition.js](nutrition.js), [catalog.js](catalog.js), [bring.js](bring.js) | Zutaten, Nährwerte, Packungspreise, Administration und öffentliche Importlinks |
+| [diary.js](diary.js), [diary-ui.js](diary-ui.js) | Persönliche Ziele, Einträge, Verknüpfungen und Auswertungszeiträume |
+| [analytics.js](analytics.js), [analytics-ui.js](analytics-ui.js) | Historische Werte, aggregierte Ereignisse, Rankings und CSV |
+| [cloud.js](cloud.js), [households.js](households.js) | Anmeldung, privater Abgleich, Haushaltszugriff, gemeinsame Daten und Realtime |
+| [versions.js](versions.js), [sw.js](sw.js), [manifest.webmanifest](manifest.webmanifest) | Lokale Sicherungen, Offline-Dateien und Installation |
+
+## Datenwege
+
+1. **Start und Speichern.** MealModel lädt den privaten Stand aus localStorage unter `philipp-mealprep-v2`. Die App validiert gespeicherte Daten und importierte Backups. cloud.js erweitert M.save um Tab-Prüfung, Sicherungen und geplanten Abgleich. Der lokale Versionsverlauf liegt separat im Cache Storage. Das Löschen der Websitedaten kann beides entfernen.
+2. **Privater Abgleich.** Google-Anmeldung über Supabase mit PKCE. Beim ersten Verbinden wird der Ausgangsstand gewählt. Der erste Upload nutzt mealprep_data. Danach lesen und schreiben mp4_read und mp4_save den Kontostand mit Revisionsprüfung. Rezeptänderungen werden als Differenz übertragen, die übrigen privaten Daten als Block. Bei beidseitigen Änderungen pausiert die Automatik.
+3. **Haushalt.** mp_household verwaltet gemeinsame Datensätze mit Mitgliedschaft, Rollen und Revisionen. Realtime und periodische Abfragen melden Änderungen. Ein eigenes Essensereignis kann über seine Referenz ins private Tagebuch übernommen werden. Keine privaten Tagebücher in den gemeinsamen Datensatz kopieren.
+4. **Einkauf.** MealModel skaliert Zutaten und fasst sie zusammen. FoodCatalog.market berücksichtigt Einheiten, vorhandene Mengen und Packungen. Verbrauchskosten und Kosten ganzer Packungen getrennt ausweisen. Bring! nutzt öffentlich erreichbare Rezeptseiten.
+5. **Tagebuch.** Durchlauf-ID und Platz im Wochenplan identifizieren verknüpfte Mahlzeiten. Eigene Anpassungen bleiben separat. Beim Archivieren müssen Datum und damalige Nährwerte erhalten bleiben.
+
+## Betrieb
+
+- Hinweise zur Einrichtung in der [README](README.md) sind historisch. Für aktuelle RPC-Namen und Datenformate den Code und die zugehörigen Migrationen prüfen.
+- Der Service Worker lädt Seiten bevorzugt aus dem Netz und versionierte Dateien bevorzugt aus dem Cache. Bei Änderungen die URLs in index.html und sw.js gemeinsam aktualisieren und die Cache-Version erhöhen.
+- App-Cache, privater Versionsverlauf und serverseitige Datensätze haben unterschiedliche Lebenszyklen. Eine Abmeldung entfernt lokale Daten nicht.

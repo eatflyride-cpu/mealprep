@@ -1,0 +1,47 @@
+# Mealprep 5.0 · Testplan
+
+## Schnellprüfung
+
+Im Repository-Stamm mit Node.js 24 getestet. Die beiden Testskripte benötigen keine zusätzlichen npm-Pakete.
+
+```sh
+set -e
+for file in *.js tests/*.cjs; do node --check "$file"; done
+node tests/release49.cjs
+node tests/ui50.cjs
+```
+
+- [release49.cjs](tests/release49.cjs) prüft unter anderem Tagebuch, Archivierung, Rücknahme, Speicherfehler, 50.000 Einträge, Schaltmonat, Cache-Grenzen, Tab-Konflikte und verspätete Sitzungsfehler.
+- [ui50.cjs](tests/ui50.cjs) rendert Vorlagen mit einer vereinfachten DOM-Simulation. Geprüft werden Navigation, Darstellungseinstellungen, Wochenplan, Kochmodus, Tagebuchanzeige und Schrittfolge. Die Simulation misst keine Layouts.
+
+## Mobiltest
+
+In einer Python-Umgebung mit Playwright und Chromium aus dem Repository-Stamm ausführen. Die ersten beiden Befehle sind nur zur Einrichtung erforderlich.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/mobile.py
+```
+
+Der [Mobiltest](tests/mobile.py) startet selbst einen lokalen HTTP-Server, verwendet [Katalog-Testdaten](tests/catalog.json), simuliert Supabase und blockiert Service Worker. Er prüft unter anderem Haushaltsabläufe, Rezeptimport, Statistiken, Tagebuch, Editor und horizontale Überläufe bei 320, 375, 430 und 900 Pixeln. Auch die Ausgabe auf Seitenfehler prüfen.
+
+## Manuelle Freigabeprüfung
+
+Für den lokalen Browserlauf einen separaten Teststand mit `python -m http.server 8000 --bind 127.0.0.1` starten und [die lokale App](http://127.0.0.1:8000/) öffnen. Für Cloud-Tests ausschließlich Testkonten und synthetische Daten verwenden.
+
+| Fall | Vorgehen und erwartetes Ergebnis |
+| --- | --- |
+| iPhone und Desktop | Alle sechs Bereiche, Dialoge und Bildschirmtastatur in beiden Farbschemata prüfen. Schaltflächen bleiben erreichbar. |
+| Einkauf | Für 800 g Bedarf, 100 g vorhanden und 500-g-Packungen zu 1,75 € werden zwei Packungen für 3,50 € vorgeschlagen. |
+| Tagebuch | Ein Rezept manuell eintragen und am selben Tag abhaken. Zusätzliche Portion ablehnen. Nach Neuladen und Archivierung bleibt eine Portion. Auch umgekehrte Reihenfolge prüfen. |
+| Backup | Älteren Export im Testprofil laden, Rezepte und Wochen vergleichen. Ungültige Datei muss den vorhandenen Stand erhalten. |
+| Haushalt | Mit zwei Mitgliedern Rollen, gemeinsame Liste und persönliche Übernahme prüfen. Zweiter Import desselben Ereignisses darf keinen zweiten Eintrag erzeugen. |
+| Synchronisation | Auf zwei Geräten denselben Ausgangsstand ändern. Bei Konflikt muss die Auswahl vor dem Überschreiben erfolgen. |
+| Offline und Update | Online vollständig laden, Service Worker aktivieren, offline neu öffnen, lokal ändern, wieder verbinden. Nach Update Versionsanzeige, Daten und Cache prüfen. |
+
+## Prüfstand bei Erstellung
+
+Am Code-Stand 39c0382 wurden Syntaxprüfung und beide Node-Testreihen bestanden. Der Mobiltest blieb mangels lauffähigem Chromium offen. Echte Geräte, produktive Datenbank, Push-Zustellung und Live-Auslieferung wurden damit nicht bestätigt. Bekannte fachliche Einschränkungen stehen in [FEATURES.md](FEATURES.md).
+
+Für neue Prüfungen Commit, Umgebung, Ergebnis und offene Punkte festhalten. Bei Fehlern Reproduktionsschritte und erwartetes Verhalten ergänzen.

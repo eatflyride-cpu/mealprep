@@ -1,0 +1,35 @@
+# Mealprep 5.0 · Funktionsumfang
+
+Diese Übersicht beschreibt den Code von Version 5.0. Der [Ausbauplan](ROADMAP.md) führt offene Punkte. Die tatsächliche Verfügbarkeit der Cloud-Funktionen hängt von der Supabase-Konfiguration ab.
+
+## Privater Bereich
+
+| Bereich | Verfügbare Funktionen |
+| --- | --- |
+| Start und Bedienung | Nächste offene Mahlzeit, Wochenfortschritt, Plankosten, Tageswerte, Schnellzugriffe, sechs Navigationsbereiche, Hell-, Dunkel- und Systemmodus |
+| Wochenplan | Benannte Wochen ohne feste Kalenderbindung, freie Tage, Kochmengen, Reserven, Tagesleiste, Tauschen per Griff oder Menü, Wochenwechsel per Wischgeste, gekocht und gegessen markieren, wiederholen, archivieren und löschen |
+| Rezeptbuch | Erstellen, kopieren, bearbeiten, löschen, Fotos, Favoriten, Sterne, Notizen, Tags, Rezeptverlauf und Wiederherstellung |
+| Suche | Name, Zutaten, Kategorien, Tags, Grenzwerte für Zeit, Preis, Bewertung, Zutatenzahl, Kalorien, Protein und Proteindichte. Sortierung auch nach Kochhäufigkeit und letzter Zubereitung |
+| Import und Export | JSON-Einzel- und Mehrfachimport mit ID- und Namensabgleich, JSON-Export, strukturierte Webrezepte per URL oder HTML, Zuordnung eindeutiger Zutaten und Aliasse |
+| Katalog | Standardrezepte, eigene Kopien, Nährwertsuche, persönliche Zutaten, Einheitengewichte, Packungspreise, automatische Nährwert- und Kostenschätzung bei ausreichenden Angaben. Globale Pflege abhängig von Berechtigungen |
+| Kochen | Skalierte Zutaten, Schrittvorschau und Umsortieren im Editor, einzelne Schritte anspringen und abhaken, Timer mit Voreinstellungen, Kochvorgänge protokollieren |
+| Einkauf | Woche, Einzelrezept oder eigene Auswahl, Mengen zusammenfassen, vorhandene Teilmengen abziehen, Packungen aufrunden, Kosten schätzen, abhaken, offene Liste kopieren, tatsächliche Wochenkosten erfassen |
+| Gefrierschrank | Portionen und Einfrierdatum, Qualitätsrichtwerte, Such- und Sortierfunktionen, Entnahme, Ergänzung, Entsorgung, Verlauf und Rücknahme geeigneter Buchungen |
+| Tagebuch | Manuelle Einträge, Katalog und Rezeptportionen, Mahlzeitengruppen, datierte Ziele für kcal, Protein, Kohlenhydrate und Fett, verknüpfte Wochenplanportionen, Rückfragen bei möglichen Doppelungen, Tages-, Wochen- und Monatsansicht, CSV |
+| Statistik | Zeitraumfilter, Kostenvergleich Soll/Ist, Preisverlauf, Warengruppen, Makros, Kosten je 100 g Protein, Rezeptbewertungen und Kochhäufigkeit, Lagerdauer, bekannte Verlustwerte, Archiv und CSV |
+| Daten | Lokale Nutzung, Offline-Cache, Backup-Import und -Export, lokaler Versionsverlauf, optionale Google-Anmeldung, Cloud-Abgleich und Konfliktauswahl |
+
+## Gemeinsame Haushalte
+
+- Mehrere Haushalte, Einladungen, Mitgliedsrollen, Berechtigungen und Aktivitätsverlauf.
+- Geteilte Rezepte, Wochenpläne, Portionsaufteilung, Übernahme der Zutaten in den Einkauf, gemeinsame Liste und Gefrierschrank.
+- Haushaltspreise, Listenbudget, Kassenbeträge, Koch- und Essensereignisse, Portionen und bekannte Verbrauchskosten je Mitglied.
+- Eigene Essensereignisse lassen sich gezielt ins private Tagebuch übernehmen. Änderungen werden online über Realtime und regelmäßige Abfragen abgeglichen.
+
+## Grenzen im Alltag
+
+- Teilmengen gelten für die Einkaufsliste. Packungsüberschüsse werden nicht automatisch als dauerhafter Zutatenbestand gebucht.
+- Bring! verwendet öffentliche Rezeptdaten. Für gefilterte oder gerundete Mengen die offene Packungsliste kopieren.
+- Dezimalanteile können im Plan eingegeben werden. Die Haushaltserfassung für gegessene und gekochte Portionen verlangt ganze Zahlen.
+- Tagebuchdurchschnitte beziehen sich auf erfasste Tage mit bekannten Werten. Die Mealprep-Statistik und das persönliche Tagebuch haben unterschiedliche Datenquellen.
+- Qualitätsrichtwerte sind keine Haltbarkeitsgarantie. Timer und Vorratshinweise bieten keine zuverlässigen Hintergrundbenachrichtigungen.
