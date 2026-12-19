@@ -96,7 +96,7 @@ function diarySubmit(f){
    const ok=diaryChange(d=>{
      if(data.linked){d.overrides=d.overrides.filter(o=>o.id!==data.id);d.overrides.push({id:data.id,date,qty,group:v.group,hidden:false});return}
      const item={id:data.id||M.uid('diary'),date,group:v.group,name:v.name.trim(),qty,unit:v.unit.trim(),source:data.source,ref:data.ref,...Object.fromEntries(D.keys.map(k=>[k,num(k)]))};
-     if(data.source==='recipe'&&!data.id&&D.linked(s).some(x=>!x.hidden&&x.date===date&&x.recipeId===data.ref)&&!confirm('Dieses Rezept ist an diesem Tag schon über den Wochenplan erfasst. Eine zusätzliche Portion buchen?'))throw Error('Nicht gespeichert.');
+     if(!data.id&&['recipe','manual'].includes(item.source)&&D.linked(s).some(x=>!x.hidden&&x.date===date&&D.matchesEntry({entries:[item]},{id:x.recipeId,name:x.name},date))&&!confirm('Dieses Rezept ist an diesem Tag schon über den Wochenplan erfasst. Eine zusätzliche Portion buchen?'))throw Error('Nicht gespeichert.');
      if(!D.addEntry(d,item))throw Error('Diese Haushaltsmahlzeit wurde bereits übernommen.');
    });
    if(ok){diaryDate=date;diaryMode='day';close(false);setTab('diary');toast('Eintrag gespeichert.')}

@@ -1,7 +1,24 @@
-/* App shell caching; network-first for HTML and app code so updates are picked up. */
-const CACHE='mealprep-shell-v480',FILES=['./','./index.html','./styles.css?v=3.2.1','./data.js?v=2.6','./diary.js?v=4.8','./model.js?v=4.8','./bring.js?v=2.6','./extras.js?v=4.8','./recipe-library.js?v=4.8','./recipe46.js?v=4.8','./recipe-transfer.js?v=4.8','./nutrition.js?v=4.8','./analytics.js?v=4.8','./analytics-ui.js?v=4.8','./diary-ui.js?v=4.8','./app.js?v=4.8','./versions.js?v=3.0','./catalog.js?v=4.8','./cloud.js?v=4.8','./households.js?v=4.8','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
+/* App shell caching; network-first HTML, immutable versioned assets so updates are picked up. */
+const CACHE='mealprep-shell-v490',FILES=['./','./index.html','./styles.css?v=3.2.1','./data.js?v=2.6','./diary.js?v=4.9','./model.js?v=4.9','./bring.js?v=2.6','./extras.js?v=4.9','./recipe-library.js?v=4.9','./recipe46.js?v=4.9','./recipe-transfer.js?v=4.9','./nutrition.js?v=4.9','./analytics.js?v=4.9','./analytics-ui.js?v=4.9','./diary-ui.js?v=4.9','./app.js?v=4.9','./versions.js?v=4.9','./catalog.js?v=4.9','./cloud.js?v=4.9','./households.js?v=4.9','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mealprep-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin||!FILES.some(f=>new URL(f,self.registration.scope).href===req.url))return;
- event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const res=await fetch(req);if(res.ok)await cache.put(req,res.clone());return res}catch(e){return await cache.match(req)||(req.mode==='navigate'?await cache.match('./index.html'):Response.error())}})());
+const shell=new Set(FILES.map(f=>new URL(f,self.registration.scope).href));
+self.addEventListener('fetch',event=>{
+ const req=event.request;
+ if(req.method!=='GET')return;
+ const url=new URL(req.url);
+ // OAuth callbacks can open the same page with a one-time query string.
+ const page=req.mode==='navigate'&&shell.has(url.origin+url.pathname)&&
+   [new URL('./',self.registration.scope).pathname,new URL('./index.html',self.registration.scope).pathname].includes(url.pathname);
+ if(!page&&!shell.has(req.url))return;
+ event.respondWith((async()=>{
+   const cache=await caches.open(CACHE);
+   const cached=await cache.match(page?'./index.html':req);
+   if(cached&&url.searchParams.has('v')&&!page)return cached;
+   try{
+     const res=await fetch(req);
+     if(res.status>=500&&cached)return cached;
+     return res;
+   }catch(e){return cached||Response.error()}
+ })());
 });

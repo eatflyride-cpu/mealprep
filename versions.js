@@ -72,7 +72,7 @@ const MealVersions=(()=>{
    const before=localStorage.getItem(M.KEY);
    await store(before,'Vor Wiederherstellung','safety');
    if(localStorage.getItem(M.KEY)!==before)throw Error('Stand hat sich geändert. Bitte erneut versuchen.');
-   M.save(next);storageOK=true;s=next;tab='home';filter='all';shopMode='week';shopId='';close(false);render();toast('Stand übernommen.');
+   M.save(next,{restore:true});storageOK=true;s=next;tab='home';filter='all';shopMode='week';shopId='';close(false);render();toast('Stand übernommen.');
  }
  return {store,open,replace};
 })();

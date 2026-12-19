@@ -41,7 +41,9 @@
    const headers={apikey,'Content-Type':'application/json'};
    if(session&&!path.includes('/token?'))headers.Authorization='Bearer '+session.access_token;
    if(path.startsWith('/rest'))headers.Prefer='return=representation';
-   const res=await fetch(base+path,{method,headers,body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(25000)});
+   const token=session?.access_token;
+   const res=await fetch(base+path,{method,headers,redirect:'error',body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(25000)});
+   if(token&&(session?.access_token!==token||savedSession()?.access_token!==token))throw Error('Sitzung geändert. Bitte neu laden.');
    if(!res.ok){
      if(session&&(res.status===401||(res.status===400&&path.includes('refresh_token')))){clear();throw Error('Sitzung abgelaufen. Bitte erneut anmelden.')}
      if(res.status===409){row=undefined;throw Error('Cloud wurde geändert. Bitte auf „Jetzt abgleichen“ tippen.')}
@@ -108,11 +110,22 @@
  }
  const authKey=M.KEY+'-session',metaKey=M.KEY+'-sync';
  const banner=$('#syncStatus');
- const savedSession=()=>JSON.parse(localStorage.getItem(authKey)||'null');
+ const savedSession=()=>{
+   try{
+     const v=JSON.parse(localStorage.getItem(authKey));
+     return v?.user?.id&&v.access_token?v:null;
+   }catch{return null}
+ };
  const meta=()=>{try{return JSON.parse(localStorage.getItem(metaKey)||'null')}catch{return null}};
  const raw=()=>localStorage.getItem(M.KEY);
  let seen=storageOK?raw():null,timer,paused=false;
- const hashOf=async value=>encode(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));
+ let hashedValue,hashedDigest;
+ const hashOf=async value=>{
+   if(value===hashedValue&&hashedDigest)return hashedDigest;
+   const digest=encode(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));
+   hashedValue=value;hashedDigest=digest;
+   return digest;
+ };
  const version=r=>r?JSON.stringify([r.revision,r.updated_at]):'';
  function remember(auth){
    const value={access_token:auth.access_token,refresh_token:auth.refresh_token,
@@ -195,6 +208,7 @@
  }
  async function sync(action){
    if(!session)return 'Bitte anmelden.';
+   if(!navigator.onLine)return 'Offline · Änderungen bleiben lokal';
    await refresh();
    if(Date.now()>retryCatalog){
      retryCatalog=Date.now()+60000;
@@ -229,10 +243,11 @@
    timer=setTimeout(()=>{if(waiting)schedule();else run(()=>sync())},delay);
  }
  const originalSave=M.save;
- M.save=value=>{
-   if(seen!==null&&seen!==raw())throw Error('Anderer Tab aktiv');
+ M.save=(value,{restore=false}={})=>{
+   if(!loaded.ok&&!restore)throw Error("Lokale Daten unlesbar. Bitte Backup wiederherstellen.");
+   if(loaded.ok&&seen!==raw())throw Error('Anderer Tab aktiv');
    const before=seen;
-   originalSave(value);seen=raw();
+   originalSave(value);loaded.ok=true;seen=raw();
    if(before===seen)return true;
    if(before)MealVersions.store(before);
    if(session&&!paused){status('Lokal gespeichert · Abgleich ausstehend');schedule()}

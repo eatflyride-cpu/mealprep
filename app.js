@@ -15,7 +15,35 @@ const cat=r=>r.cat==='Vegetarisch'?'veg':r.cat==='Fisch'?'fish':r.cat==='Vegan'?
 const catPill=r=>pill(r.cat,cat(r)==='veg'?'accent':'');
 function photo(r,big=false){const cls='photo '+cat(r)+(big?' heroimg':'');if(r.photo)return `<div class="${cls}"><img src="${esc(r.photo)}" alt="${esc(r.name)}" loading="lazy"></div>`;let c=cat(r)==='veg'?'#badb84':cat(r)==='fish'?'#82d2c4':'#e0ad7b';return `<div class="${cls}" role="img" aria-label="Gerichte-Illustration"><svg viewBox="0 0 120 100" fill="none" aria-hidden="true"><ellipse cx="60" cy="78" rx="45" ry="12" fill="#0002"/><circle cx="60" cy="50" r="36" fill="#e1dcc5" stroke="#f6f0dc" stroke-width="2"/><circle cx="60" cy="50" r="28" fill="#b9bca1"/><path d="M39 52q9-14 20-5t18-5q13 6 6 17-11 13-30 9T39 52" fill="${c}"/><path d="M42 43q12-12 25-2M55 61q8-10 23-8" stroke="#64884a" stroke-width="5" stroke-linecap="round"/><circle cx="49" cy="40" r="5" fill="#dc7d50"/><circle cx="75" cy="57" r="5" fill="#dd9c65"/><circle cx="64" cy="38" r="4" fill="#65884f"/><path d="M60 14v7M28 34l7 4M92 34l-7 4" stroke="#fff5" stroke-width="2" stroke-linecap="round"/></svg></div>`}
 function toast(t){$('#toast').textContent=t;$('#toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.add('hidden'),3000)}
-function persist(){try{M.save(s);storageOK=true;return true}catch(e){storageOK=false;toast(e.message==='Anderer Tab aktiv'?'Anderer Tab hat Änderungen gespeichert. Bitte Backup exportieren und neu laden.':'Speicher voll oder gesperrt. Bitte Backup exportieren.');return false}}
+function persist(){try{M.save(s);storageOK=true;return true}catch(e){storageOK=false;toast(!loaded.ok?'Lokale Daten unlesbar. Bitte Backup wiederherstellen.':e.message==='Anderer Tab aktiv'?'Anderer Tab hat Änderungen gespeichert. Bitte Backup exportieren und neu laden.':'Speicher voll oder gesperrt. Bitte Backup exportieren.');return false}}
+function toggleMeal49(w,key){
+ const slot=M.slots(w).find(v=>v.key===key);
+ if(!slot)return;
+ const r=weekRun(w),meal=recipe(slot.id),today=M.today(),link='plan:'+r.id+':'+key;
+ const oldRun=M.clone(r),previous=s.diary48;
+ if(!r.eaten[key]){
+   const diary=MealDiary.state(s),override=diary.overrides.find(o=>o.id===link);
+   if(!override?.hidden&&MealDiary.accessible(s,diaryUser())&&MealDiary.matchesEntry(diary,meal,override?.date||today)){
+     if(!confirm('„'+meal.name+'“ steht für diesen Tag schon im Tagebuch. Eine zusätzliche Portion zählen? Mit „Abbrechen“ wird nur der Wochenplan abgehakt.')){
+       const next=MealDiary.draft(s,diaryUser());
+       next.overrides=next.overrides.filter(o=>o.id!==link);
+       next.overrides.push({...override,id:link,hidden:true});
+       try{MealDiary.validate(next)}catch(e){toast(e.message);return}
+       s.diary48=next;
+     }
+   }
+   r.eaten[key]=true;
+   (r.mealDates??={})[key]=today;
+   MealAnalytics.capture(r,'meal',key,meal);
+ }else{
+   r.eaten[key]=false;
+   if(r.mealDates)delete r.mealDates[key];
+   MealAnalytics.erase(r,'meal',key);
+   if(previous&&MealDiary.accessible(s,diaryUser()))s.diary48={...previous,overrides:previous.overrides.filter(o=>o.id!==link)};
+ }
+ if(!persist()){s.runs[w.id]=oldRun;s.diary48=previous}
+ render();
+}
 function update(){persist();render()}
 function setTab(t){tab=t;filter='all';query='';recipeFilter='all';selectedTags=[];close(false);render();window.scrollTo(0,0)}
 function setWeek(id){if(!M.weeks(s).some(w=>w.id===id))return;s.activeWeek=id;if(shopMode==='week')shopOpen=false;update();window.scrollTo(0,0)}
@@ -202,7 +230,7 @@ function saveStock(form){let f=new FormData(form),id=form.dataset.id||M.uid('sto
 function settings(){
  let hasBeta=false;
  try{hasBeta=!!localStorage.getItem('mp-test-v3-20261217')}catch{}
- show('Einstellungen',`<div class="card"><h3>Mealprep 4.8</h3>${window.houseApi?.user()?'<p class="tiny" style="overflow-wrap:anywhere">Konto-ID '+esc(window.houseApi.user())+'</p>':''}${FoodCatalog.admin()?btn('adminOpen','Administration','','primary'):''}<p class="muted">Nutze die App lokal oder verbinde deine Geräte über dein Google-Konto.</p>${btn('cloud','Konto & Cloud','','primary')}${btn('house','Meine Haushalte','','ghost')}</div><div class="card"><h3>Datensicherung</h3><p class="muted">Deine Rezepte, Wochen, Haken, Bestände, Fotos und Archivdaten werden lokal im verwendeten Browser gespeichert. Die Cloud ist optional. Der Versionsverlauf bleibt auf diesem Gerät. Sichere wichtige Daten zusätzlich als Datei.</p>${btn('versions','Versionsverlauf öffnen','','primary')}${hasBeta?btn('betaImport','Lokalen Beta-Stand übernehmen','','ghost'):''}<div class="actions">${btn('export','Backup exportieren','','primary')}${btn('import','Backup importieren','','ghost')}</div></div><div class="card"><h3>Als App installieren</h3><p class="muted">Auf dem iPhone in Safari öffnen → Teilen → Zum Home-Bildschirm. Auf anderen kompatiblen Browsern kann die App installiert werden. Nach erfolgreicher Zwischenspeicherung läuft sie auch offline.</p>${installPrompt?btn('install','App installieren','','primary'):''}<p class="tiny muted">Eine Offline-Installation benötigt die vollständige PWA über HTTPS (oder localhost). Die einzelne Vorschau-Datei dient nur der lokalen Vorschau.</p></div><div class="card"><h3>Verwaltung</h3><div class="actions">${btn('newweek','Neue Woche','','ghost')}${btn('newrecipe','Neues Rezept','','ghost')}${btn('track','Statistik & Archiv','','ghost')}${s.weeks.length?btn('weekdelete','Alle Wochen löschen','all','danger'):''}</div></div><div class="card"><h3>Über die App</h3><p class="tiny muted">Version 4.5 · 38 Ausgangsrezepte und 16 flexible Wochen. Eigene Pläne verändern nicht die Originaldateien. Nährwerte und Preise sind Schätzwerte; die App dokumentiert Mealprep, nicht deine vollständige Ernährung.</p></div>${btn('resetall','Alle App-Daten auf Ausgangszustand zurücksetzen','','danger')}`,'settings')}
+ show('Einstellungen',`<div class="card"><h3>Mealprep 4.9</h3>${window.houseApi?.user()?'<p class="tiny" style="overflow-wrap:anywhere">Konto-ID '+esc(window.houseApi.user())+'</p>':''}${FoodCatalog.admin()?btn('adminOpen','Administration','','primary'):''}<p class="muted">Nutze die App lokal oder verbinde deine Geräte über dein Google-Konto.</p>${btn('cloud','Konto & Cloud','','primary')}${btn('house','Meine Haushalte','','ghost')}</div><div class="card"><h3>Datensicherung</h3><p class="muted">Deine Rezepte, Wochen, Haken, Bestände, Fotos und Archivdaten werden lokal im verwendeten Browser gespeichert. Die Cloud ist optional. Der Versionsverlauf bleibt auf diesem Gerät. Sichere wichtige Daten zusätzlich als Datei.</p>${btn('versions','Versionsverlauf öffnen','','primary')}${hasBeta?btn('betaImport','Lokalen Beta-Stand übernehmen','','ghost'):''}<div class="actions">${btn('export','Backup exportieren','','primary')}${btn('import','Backup importieren','','ghost')}</div></div><div class="card"><h3>Als App installieren</h3><p class="muted">Auf dem iPhone in Safari öffnen → Teilen → Zum Home-Bildschirm. Auf anderen kompatiblen Browsern kann die App installiert werden. Nach erfolgreicher Zwischenspeicherung läuft sie auch offline.</p>${installPrompt?btn('install','App installieren','','primary'):''}<p class="tiny muted">Eine Offline-Installation benötigt die vollständige PWA über HTTPS (oder localhost). Die einzelne Vorschau-Datei dient nur der lokalen Vorschau.</p></div><div class="card"><h3>Verwaltung</h3><div class="actions">${btn('newweek','Neue Woche','','ghost')}${btn('newrecipe','Neues Rezept','','ghost')}${btn('track','Statistik & Archiv','','ghost')}${s.weeks.length?btn('weekdelete','Alle Wochen löschen','all','danger'):''}</div></div><div class="card"><h3>Über die App</h3><p class="tiny muted">Version 4.5 · 38 Ausgangsrezepte und 16 flexible Wochen. Eigene Pläne verändern nicht die Originaldateien. Nährwerte und Preise sind Schätzwerte; die App dokumentiert Mealprep, nicht deine vollständige Ernährung.</p></div>${btn('resetall','Alle App-Daten auf Ausgangszustand zurücksetzen','','danger')}`,'settings')}
 
 let recipeImportPending=[];
 function recipeJsonDownload(payload,name){
@@ -286,7 +314,7 @@ document.addEventListener('click',async e=>{
   case'weekdeleteconfirm':confirmWeekDelete(id);break;
   case'repeatweek':{let target=s.weeks.find(x=>x.id===id);if(!target)break;if(confirm('Woche neu starten? Der bisherige Fortschritt wird archiviert. Einkaufs- und Mahlzeitenhaken dieses neuen Durchlaufs sind wieder offen.')){M.restart(s,target,true);update();toast('Neuer Durchlauf gestartet.')}break}
   case'dayfilter':filter=id;render();break;
-  case'eat':if(w){let r=weekRun(w);r.eaten[id]=!r.eaten[id];r.mealDates??={};if(r.eaten[id]){r.mealDates[id]=M.today();MealAnalytics.capture(r,'meal',id,recipe(M.slots(w).find(v=>v.key===id)?.id));}else{delete r.mealDates[id];MealAnalytics.erase(r,'meal',id)}update()}break;
+  case'eat':if(w)toggleMeal49(w,id);break;
   case'cookbatch':case'cookbatchdetail':if(w&&M.batchIds(w).includes(id)){let r=weekRun(w);r.cooked[id]=!r.cooked[id];r.cookDates??={};if(r.cooked[id]){r.cookDates[id]=M.today();MealAnalytics.capture(r,'cook',id,recipe(id),M.batchCount(w,id));r.analyticsQuote??=MealAnalytics.planQuote(s,w,FoodCatalog.market,groupName)}else{delete r.cookDates[id];MealAnalytics.erase(r,'cook',id)}update();refreshDetail()}break;
   case'viewrecipe':if(close())viewRecipe(id);break;
   case'recipeWeb46':webRecipe46();break;
