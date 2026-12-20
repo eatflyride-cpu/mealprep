@@ -1,4 +1,4 @@
-# Mealprep 5.3 · Testplan
+# Mealprep 5.3.1 · Testplan
 
 ## Schnellprüfung
 
@@ -66,3 +66,9 @@ Noch am Gerät testen:
 2. Ohne Netz Abruf versuchen. Fehlermeldung und manuelle Eingabe prüfen. Bereits gespeicherte Favoriten verwenden.
 3. Frühstück mit zwei Einträgen als Vorlage speichern, morgen übernehmen, einen Eintrag bearbeiten. Original, Vorlage und Wochenplan müssen unverändert bleiben.
 4. App neu laden und über ein zweites Testgerät die Synchronisation der Vorlagen und Favoriten prüfen.
+
+## 5.3.1
+
+Die Node-Simulation prüft mehrfachen Katalogabruf, neue globale Rezepte, Herkunftsfilter, Notizen, Sterne, Favoriten, Einkaufsberechnung, Varianten, Backup und ID-Kollisionen. Optional eine einzelne Katalog-Rezeptdatei als MEALPREP_SAMPLE an tests/ui50.cjs übergeben.
+
+Offen am Gerät: Nach der Anmeldung unter „Alle Wochen“ und „Global“ suchen, eine Woche planen und offline erneut öffnen. Auf einem zweiten Gerät Notizen, Varianten und Anzahl der Treffer nach dem Abgleich prüfen.

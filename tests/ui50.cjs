@@ -164,3 +164,39 @@ run(`
  console.log('PASS 5.3 barcode, nutrition, favorites, templates, copy, backup, weekly goals');
 }
 `);
+ctx.payload531=JSON.parse(read('tests/catalog.json'));
+ctx.sample531=process.env.MEALPREP_SAMPLE?JSON.parse(read(process.env.MEALPREP_SAMPLE)):{...ctx.payload531.recipes[0],id:'sample531',name:'Testgericht 531'};
+run(`
+{
+ s=M.initial();close(false);setTab('recipes');
+ const size=s.recipes.length,id=sample531.id;
+ payload531.recipes.push(sample531);
+ FoodCatalog.receive(payload531,'test');
+ assert.equal(s.recipes.length,size+1);
+ assert($('#view').innerHTML.includes(esc(sample531.name)));
+ assert(FoodCatalog.linked(recipe(id)));
+ recipe(id).note='Privat';recipe(id).rating=4;s.favorites[id]=true;
+ const w=activeWeek();w.days=[id,null,null,null,null,null,null];w.batches={[id]:1};
+ const basket=M.shoppingItems(s,'week');
+ assert(basket.length>0);
+ console.log('Shopping',recipe(id).name,basket.length,basket[0].name,basket[0].qty);
+ sample531.name+=' neu';
+ FoodCatalog.receive(payload531,'test');FoodCatalog.receive(payload531,'test');
+ assert.equal(s.recipes.length,size+1);
+ assert.equal(recipe(id).name,sample531.name);assert.equal(recipe(id).note,'Privat');
+ assert.equal(recipe(id).rating,4);assert(s.favorites[id]);
+ for(const scope of ['all','global','own','fav']){
+   recipeOrigin=scope;render();
+   assert.equal($('#view').innerHTML.includes(esc(sample531.name)),scope!=='own');
+ }
+ recipeForm(id,true);
+ assert(!draft.recipe.catalog531);assert.notEqual(draft.recipe.id,id);close(false);
+ s=M.importBackup(JSON.parse(JSON.stringify(s)));render();
+ assert.equal(s.recipes.length,size+1);assert.equal(recipe(id).note,'Privat');
+ const custom={...M.clone(recipe(id)),name:'Privat angepasst',original:false};delete custom.catalog531;
+ s.recipes=s.recipes.map(x=>x.id===id?custom:x);
+ render();assert.equal(recipe(id).name,'Privat angepasst');
+ assert.equal(s.recipes.filter(x=>x.catalog531===id).length,1);
+ console.log('PASS 5.3.1 catalog, annotations, filters, variant, restore and ID collision');
+}
+`);

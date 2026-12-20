@@ -221,8 +221,63 @@ const FoodCatalog=(()=>{
      await dashboard()
    }catch(err){toast(err.message)}
  }
+ // Keep stable application IDs so existing weeks, stock and annotations stay attached.
+ const defaults531=new Map(base.map(r=>[r.id,r]));
+ let lastRecipes,lastBase,pending=false;
+ let activeIds=new Set(base.map(r=>r.id));
+ const identity=r=>JSON.stringify([MealRecipe46.key(r.name),r.portions,r.ingredients.map(x=>[x.name,x.qty,x.unit]),r.steps]);
+ function linked(r){
+   return !!r&&!!r.catalog531&&activeIds.has(r.catalog531);
+ }
+ function mergeCatalog(state){
+   if(lastRecipes===state.recipes&&lastBase===base)return;
+   const byId=new Map(state.recipes.map((r,i)=>[r.id,i]));
+   const links=new Map(),same=new Map();
+   state.recipes.forEach((r,i)=>{
+     if(r.catalog531)links.set(r.catalog531,i);
+     else if(!r.history?.length)same.set(identity(r),i);
+   });
+   const seen=new Set(),online=source!=='Mitgelieferter Katalog';
+   for(const item of base){
+     if(seen.has(item.id))continue;
+     seen.add(item.id);
+     let index=links.get(item.id);
+     if(index===undefined){
+       const i=byId.get(item.id),candidate=state.recipes[i],original=defaults531.get(item.id);
+       if(candidate&&!candidate.catalog531&&!candidate.history?.length&&
+          (identity(candidate)===identity(item)||candidate.original&&original&&identity(candidate)===identity(original)))index=i;
+       else if(same.has(identity(item))){
+         const match=same.get(identity(item));
+         if(!state.recipes[match].catalog531)index=match;
+       }
+     }
+     const prior=state.recipes[index];
+     if(prior?.catalog531&&!online)continue;
+     if(!prior&&(!online||state.recipes.length>=3000))continue;
+     const id=prior?.id??(byId.has(item.id)?M.uid('global'):item.id);
+     const next={...M.clone(item),id,original:true,catalog531:item.id,
+       note:prior?.note??'',rating:prior?.rating??0,photo:prior?.photo??''};
+     if(prior?.history)next.history=prior.history;
+     if(prior?.tags)next.tags=[...new Set([...(item.tags||[]),...prior.tags])].slice(0,50);
+     const result=online?priced(next):{...prior,catalog531:item.id};
+     if(online&&result.autoNutrition){
+       const vals=N.calculate(result.ingredients,result.portions);
+       if(vals)N.fields.forEach((k,i)=>result[k]=vals[i]);
+     }
+     if(prior)state.recipes[index]=result;
+     else{byId.set(id,state.recipes.length);state.recipes.push(result)}
+   }
+   lastRecipes=state.recipes;lastBase=base;pending=false;
+ }
+ document.addEventListener('focusout',()=>{
+   if(pending)setTimeout(()=>{if(!document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))flush()},0);
+ });
+ function flush(){
+   if(pending&&!modal)render();
+ }
  function recalc(force=false){
    if(modal&&!force)return 0;
+   if(!modal)mergeCatalog(s);
    let changed=0;
    const recipes=s.recipes.map(r=>{
      const updated=priced(r);if(updated!==r){changed++;r=updated}
@@ -299,12 +354,14 @@ const FoodCatalog=(()=>{
    if(!Array.isArray(payload?.recipes)||!payload.recipes.length||!Array.isArray(payload.foods)||!payload.foods.length)throw Error('Katalog unvollständig');
    const recipes=MealRecipeTransfer.parse(MealRecipeTransfer.pack(payload.recipes));
    MealNutrition.install(payload.foods,payload.meta);
-   prices=payload.prices||prices;globalPriceHistory=Array.isArray(payload.priceHistory)?payload.priceHistory:globalPriceHistory;base=recipes;source=label;
+   prices=payload.prices||prices;globalPriceHistory=Array.isArray(payload.priceHistory)?payload.priceHistory:globalPriceHistory;base=recipes;activeIds=new Set(base.map(r=>r.id));source=label;
  }
  try{const data=localStorage.getItem(cacheKey);if(data)install(JSON.parse(data),'Gespeicherter Katalog')}catch{}
  function receive(payload,owner){
    adminId=payload.admin?owner:null;
    install(payload,'Katalog aus Supabase');
+   pending=true;
+   if(!modal&&!document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))flush();
    try{localStorage.setItem(cacheKey,JSON.stringify({...payload,admin:false}))}catch{}
  }
  function results(value=''){
@@ -330,7 +387,7 @@ const FoodCatalog=(()=>{
    close(false);draft={kind:'recipe',id:r.id,source:'',duplicate:true,dirty:false,recipe:r};
    recipeForm('',true);
  }
- return {analyticsPrices:()=>{const out=[...(s.analyticsPriceHistory||[])];for(const v of globalPriceHistory)MealAnalytics.priceEvent(out,v.key,v,'Global');for(const [k,v] of Object.entries(prices))MealAnalytics.priceEvent(out,k,v,'Global');for(const [k,v] of Object.entries(privatePrices()))MealAnalytics.priceEvent(out,k,v);return out},market,houseMacros,sums,shoppingLine,admin,action,priced,publish,breakdown,quote,receive,open,copy,edit,recalc};
+ return {linked,mergeCatalog,flush,analyticsPrices:()=>{const out=[...(s.analyticsPriceHistory||[])];for(const v of globalPriceHistory)MealAnalytics.priceEvent(out,v.key,v,'Global');for(const [k,v] of Object.entries(prices))MealAnalytics.priceEvent(out,k,v,'Global');for(const [k,v] of Object.entries(privatePrices()))MealAnalytics.priceEvent(out,k,v);return out},market,houseMacros,sums,shoppingLine,admin,action,priced,publish,breakdown,quote,receive,open,copy,edit,recalc};
 })();
 
 render();

@@ -1,4 +1,4 @@
-# Mealprep 5.3 · Architektur
+# Mealprep 5.3.1 · Architektur
 
 Die Web-App wird statisch über GitHub Pages ausgeliefert. [index.html](index.html) lädt klassische JavaScript-Dateien in festgelegter Reihenfolge. Es gibt keinen Build-Schritt für die Oberfläche. Die Module teilen sich globale Bindungen. Beim Verschieben von Skripten den ersten Aufruf von render und die Initialisierung des Katalogs prüfen.
 
@@ -40,3 +40,7 @@ Die [Migration](supabase/migrations/20261219185556_mealprep_fractional_portions_
 ## 5.3 · Privates Tagebuch
 
 [diary53.js](diary53.js) ergänzt die Tagebuchansicht. Die optionalen Arrays favorites und templates in diary48 enthalten unabhängige Nährwertkopien. MealDiary.validate prüft sie beim Speichern und Importieren. Keine neue Haushaltstabelle oder Änderung am Backend. Vorlagen werden gemeinsam über diaryChange gespeichert. Fotoverarbeitung per BarcodeDetector oder Canvas erfolgt lokal. Der Produktabruf über die Open-Food-Facts-API v2 verwendet keine Anmeldedaten. Produktdaten vor der Übernahme kontrollieren.
+
+## 5.3.1 · Katalogabgleich
+
+FoodCatalog.mergeCatalog integriert den geladenen Katalog beim Rendern in die bestehende Rezeptliste. Die App speichert diese Liste beim nächsten regulären Speichern mit dem optionalen Feld catalog531. Die lokale ID bleibt für Referenzen erhalten. Bei einer belegten ID mit abweichendem privatem Inhalt erhält der globale Eintrag eine neue lokale ID. Der Erstabgleich erkennt übereinstimmende Titel, Portionszahlen, Zutatenmengen und Schritte. Die Verknüpfung übernimmt persönliche Sterne, Fotos, Tags und Notizen. Varianten erhalten eine eigene ID ohne Verknüpfung. Aus dem Katalog entfernte Einträge bleiben als lokale Rezepte erhalten. Das Limit von 3000 Rezepten bleibt bestehen.

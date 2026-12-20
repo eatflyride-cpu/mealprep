@@ -1,4 +1,4 @@
-# Mealprep 5.3 · Funktionsumfang
+# Mealprep 5.3.1 · Funktionsumfang
 
 Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.md) führt offene Punkte. Die tatsächliche Verfügbarkeit der Cloud-Funktionen hängt von der Supabase-Konfiguration ab.
 
@@ -52,3 +52,9 @@ Die Vorschau kalkuliert ganze Packungen ohne Freitext und einmal die Rezeptzeit 
 - „Merken“ speichert einen Eintrag als Favorit. Unter „Favoriten & Vorlagen“ stehen auch die letzten zehn unterschiedlichen Einträge. Gespeicherte Einträge funktionieren ohne Netz.
 - „Als Vorlage“ speichert alle Einträge einer Mahlzeitengruppe am gewählten Tag. Am Zieltag die Vorlage öffnen und die zusätzlichen Buchungen bestätigen. „Kopieren“ übernimmt einen einzelnen Eintrag für ein frei wählbares Datum. Kopien sind unabhängig und behalten die erfassten Gesamtwerte.
 - Die Wochenansicht summiert die an jedem Tag geltenden Kalorienziele und zieht bekannte Werte ab. Fehlende Einträge können den Rest zu hoch erscheinen lassen. Fehlt ein Ziel, wird kein Rest ausgewiesen.
+
+## 5.3.1 · Gemeinsame Rezeptansicht
+
+Unter „Rezepte“ stehen nach dem Katalogabruf auch globale Gerichte direkt für Wochenplan, Einkauf, Kochmodus und Tagebuch bereit. „Alle“, „Global“, „Eigene“ und „Favoriten“ kombinieren sich mit der Wochenwahl, Suche und den Rezeptfiltern. Für die vollständige Liste „Alle Wochen“ wählen und Filter zurücksetzen.
+
+„Eigene Variante erstellen“ öffnet eine unabhängige Kopie. Sterne, Notizen und Favoriten am globalen Gericht bleiben persönlich. Der Katalog bleibt für die Verwaltung verfügbar. Offline ist der zuletzt geladene Stand verfügbar.
