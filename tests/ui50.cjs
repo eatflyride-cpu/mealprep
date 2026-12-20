@@ -131,3 +131,36 @@ if(calc52.buy>0)assert.throws(()=>Planner52.generate(state52,{...exact52,budget:
 assert.throws(()=>Planner52.generate(state52,{...exact52,exclude:one52.name.split(',')[0]},[id52]));
 console.log('PASS 5.2 dialog and limits');
 `);
+ctx.prompt=()=> 'Frühstück';
+run(`
+{
+ const T=Diary53,D=MealDiary;
+ assert(T.valid('4006381333931'));assert(!T.valid('4006381333932'));
+ // 4006381333931: LGLLGG, then six right-hand digits
+ const runs=[12,1,1,1,...'321111231114141131211222'.split('').map(Number),1,1,1,1,1,...'141114111411311214112221'.split('').map(Number),1,1,1,10];
+ assert.equal(T.decode(runs),'4006381333931');
+ const prod=T.product({product_name:'Test',nutriments:{'energy-kcal_100g':80,proteins_100g:10}},'g');
+ assert.equal(D.unitValues(prod,250).protein,25);assert.equal(prod.fat,null);
+ s.diary48=D.empty();diaryDate='2026-12-14';diaryMode='day';setTab('diary');
+ s.diary48.entries.push({id:'food',name:'Skyr',source:'manual',group:'breakfast',unit:'g',qty:200,kcal:120,kh:null,fat:0,protein:20,date:diaryDate});
+ T.action('diary53fav','food');T.action('diary53fav','food');
+ assert.equal(s.diary48.favorites.length,1);
+ T.action('diary53template','breakfast');
+ const restored=M.importBackup(JSON.parse(JSON.stringify(s)));
+ assert.equal(restored.diary48.templates.length,1);
+ diaryDate='2026-12-15';T.action('diary53apply',s.diary48.templates[0].id);
+ assert.equal(s.diary48.entries.length,2);
+ s.diary48.entries[1].protein=99;assert.equal(s.diary48.entries[0].protein,20);
+ assert.equal(s.diary48.templates[0].items[0].protein,20);
+ $('#dest53').value='2026-12-16';T.action('diary53confirm',s.diary48.entries[1].id);
+ assert.equal(s.diary48.entries[2].date,'2026-12-16');
+ assert.notEqual(s.diary48.entries[1].id,s.diary48.entries[2].id);
+ const period=()=>T.budget(D.period(s,diaryDate,'week').days);
+ assert.equal(period().left,null);
+ s.diary48.goals=['2026-12-14','2026-12-17'].map((date,i)=>({date,kcal:2000+i*100,protein:null,kh:null,fat:null}));
+ assert.equal(period().left,14040);
+ diaryMode='week';assert(diaryView().includes('Wochenbudget'));
+ assert.throws(()=>D.validate({...s.diary48,templates:[{}]}));
+ console.log('PASS 5.3 barcode, nutrition, favorites, templates, copy, backup, weekly goals');
+}
+`);

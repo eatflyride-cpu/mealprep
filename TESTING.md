@@ -1,4 +1,4 @@
-# Mealprep 5.2 · Testplan
+# Mealprep 5.3 · Testplan
 
 ## Schnellprüfung
 
@@ -55,3 +55,14 @@ Offen bleiben der vollständige Durchlauf mit zwei Konten bis ins Tagebuch, echt
 ## 5.2
 
 Node-Tests in tests/ui50.cjs prüfen Fixierungen, unerfüllbares Proteinminimum, reine Tiefkühlwoche, Backup, Tausch und gemischte Kochmengen. Im Browser noch prüfen, ob Tagesziele übernommen werden, fixierte Tage nach Filterwechsel erhalten bleiben, Abbrechen keine Daten ändert und eine neue Woche nach Neuladen offline erhalten bleibt. Chromium fehlt in der Testumgebung.
+
+## 5.3
+
+Die Node-Simulation prüft EAN-13 anhand synthetischer Strichbreiten, falsche Prüfziffern, Nährwertumrechnung, Favoritenduplikate, Vorlagen, Kopien, Backup-Import und einen Zielwechsel während der Woche. Chromium fehlt weiterhin.
+
+Noch am Gerät testen:
+
+1. Barcode auf iPhone fotografieren, Nummer kontrollieren, einmal manuell eingeben und Produkt mit der Verpackung vergleichen. Für 250 g muss der 100-g-Wert mit 2,5 multipliziert werden.
+2. Ohne Netz Abruf versuchen. Fehlermeldung und manuelle Eingabe prüfen. Bereits gespeicherte Favoriten verwenden.
+3. Frühstück mit zwei Einträgen als Vorlage speichern, morgen übernehmen, einen Eintrag bearbeiten. Original, Vorlage und Wochenplan müssen unverändert bleiben.
+4. App neu laden und über ein zweites Testgerät die Synchronisation der Vorlagen und Favoriten prüfen.

@@ -16,6 +16,11 @@ const MealDiary=(()=>{
    if(!d.goals.every(v=>v&&date(v.date)&&values(v))||!unique(d.goals,'date'))throw Error('Ungültige Ernährungsziele');
    if(!d.entries.every(v=>v&&id(v.id)&&date(v.date)&&validGroup(v.group)&&text(v.name)&&v.name.trim()&&num(v.qty,100000)&&v.qty>0&&text(v.unit,40)&&v.unit.trim()&&values(v)&&['manual','recipe','catalog','household'].includes(v.source)&&(v.source==='household'?id(v.ref):v.ref==null||id(v.ref)))||!unique(d.entries,'id')||!unique(d.entries.filter(v=>v.source==='household'),'ref'))throw Error('Ungültige Tagebucheinträge');
    if(!d.overrides.every(v=>v&&id(v.id)&&typeof v.hidden==='boolean'&&(v.date==null||date(v.date))&&(v.group==null||validGroup(v.group))&&(v.qty==null||num(v.qty,100000)&&v.qty>0))||!unique(d.overrides,'id'))throw Error('Ungültige Verknüpfungen');
+   const food=v=>v&&text(v.name)&&v.name.trim()&&validGroup(v.group)&&num(v.qty,100000)&&v.qty>0&&text(v.unit,40)&&v.unit.trim()&&values(v);
+   for(const k of ['favorites','templates']){
+     if(d[k]===undefined)continue;
+     if(!Array.isArray(d[k])||d[k].length>1000||!d[k].every(v=>v&&id(v.id)&&(k==='favorites'?food(v):text(v.name)&&v.name.trim()&&Array.isArray(v.items)&&v.items.length>0&&v.items.length<=100&&v.items.every(food)))||!unique(d[k],'id'))throw Error('Favoriten oder Vorlagen prüfen (max. 100 Zutaten je Vorlage, 200 Zeichen je Name).');
+   }
    return d;
  };
  const unitValues=(r,factor=1)=>Object.fromEntries(keys.map(k=>[k,num(r?.[k])&&num(r[k]*factor)?r[k]*factor:null]));

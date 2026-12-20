@@ -1,4 +1,4 @@
-# Mealprep 5.2 · Funktionsumfang
+# Mealprep 5.3 · Funktionsumfang
 
 Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.md) führt offene Punkte. Die tatsächliche Verfügbarkeit der Cloud-Funktionen hängt von der Supabase-Konfiguration ab.
 
@@ -45,3 +45,10 @@ Erstellt eine private Woche mit einer Mahlzeit pro Tag ab Montag. Die Gerichteza
 Haken fixieren Gerichte für den nächsten Vorschlag. Die Suche bevorzugt Tiefkühlbestand und auf Wunsch länger nicht gekochte Gerichte. ❄ kennzeichnet eine vorhandene Portion. Der Bestand wird weder reserviert noch automatisch entnommen. Bei mehreren Wochen und Wiederholungen selbst prüfen. Beim Wechsel eines Gerichts im Editor entfällt dessen Markierung.
 
 Die Vorschau kalkuliert ganze Packungen ohne Freitext und einmal die Rezeptzeit je frisch gekochtem Gericht. Bei aktivem Limit werden Vorschläge mit unbekanntem entsprechenden Wert verworfen. Die begrenzte Suche kann eine mögliche Kombination übersehen. Erst die Bestätigung legt eine neue Woche an.
+
+## 5.3 · Tagebuch
+
+- Barcode mit Kamera oder Foto erfassen oder Nummer eintippen. Für EAN-8 und EAN-13 gibt es einen lokalen Bildleser. Die Suche sendet die Nummer erst nach Bestätigung an [Open Food Facts](https://world.openfoodfacts.org/) (ODbL). Bezugsgröße 100 g oder 100 ml wählen, Packungsangaben prüfen und Menge anpassen.
+- „Merken“ speichert einen Eintrag als Favorit. Unter „Favoriten & Vorlagen“ stehen auch die letzten zehn unterschiedlichen Einträge. Gespeicherte Einträge funktionieren ohne Netz.
+- „Als Vorlage“ speichert alle Einträge einer Mahlzeitengruppe am gewählten Tag. Am Zieltag die Vorlage öffnen und die zusätzlichen Buchungen bestätigen. „Kopieren“ übernimmt einen einzelnen Eintrag für ein frei wählbares Datum. Kopien sind unabhängig und behalten die erfassten Gesamtwerte.
+- Die Wochenansicht summiert die an jedem Tag geltenden Kalorienziele und zieht bekannte Werte ab. Fehlende Einträge können den Rest zu hoch erscheinen lassen. Fehlt ein Ziel, wird kein Rest ausgewiesen.
