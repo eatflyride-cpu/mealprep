@@ -2,6 +2,12 @@
 
 Aus der Git-Historie rekonstruierte Meilensteine. Die Einträge beschreiben Repository-Stände. Angaben zur Live-Auslieferung sind separat zu prüfen.
 
+## 5.3.3
+
+- Einmalige Freigabe für den automatischen Abgleich von Vorrat, Einkauf, Wochenplan und Rezepten mit einem Haushalt.
+- Einkaufslisten pro Woche, Zuordnung bisheriger Vorratskopien und Auswahl bei widersprüchlichen Änderungen.
+- Vorräte ohne lokales Rezept können unter dem Namen aus dem Haushalt geführt werden.
+
 ## 5.3.2
 
 - Private Vorräte gesammelt mit Vorschau, Einzelauswahl und Prüfung auf vorhandene Einträge in den Haushalt kopieren.

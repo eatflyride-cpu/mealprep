@@ -21,6 +21,7 @@ Umgesetzt, aber noch nicht vollständig am Gerät geprüft sind die Dezimalporti
 | 5.3 Ernährungstagebuch (implementiert, Geräte- und Live-Test offen) | Barcode und Open Food Facts, Favoriten, zuletzt verwendet, Kopieren, Vorlagen und Wochenbudget | Eine gespeicherte Mahlzeit lässt sich auf einen anderen Tag kopieren und unabhängig bearbeiten. |
 | 5.3.1 Rezeptbuch (implementiert, Gerätetest offen) | Katalog direkt einbinden | Neue Standardrezepte ohne Kopieren einplanen und persönliche Anpassungen erhalten. |
 | 5.3.2 Vorrat (implementiert, Gerätetest offen) | Private Vorräte gesammelt übernehmen | Gemeinsame Bestände ohne erneutes Abtippen anlegen |
+| 5.3.3 Haushaltsabgleich (implementiert, Gerätetest offen) | Vorrat, Einkauf, Wochenplan und Rezepte automatisch abgleichen | Zwei Mitglieder prüfen Einträge, Entnahmen und Konflikte nach dem Wiederverbinden |
 | 5.4 Haushalt | Wünsche, Abstimmung, Einkaufszuständigkeiten, persönliche Ausschlüsse und optionale automatische Tagebuchübernahme | Wiederholter Abgleich erzeugt keine doppelten Einträge. Private Ziele bleiben privat. |
 | 5.5 Körperentwicklung | Gewicht, Körperfett, Muskelmasse, Trainings- und Ruhetage sowie langfristige Zielerreichung | Frühere Messungen und Ziele bleiben nach Änderungen nachvollziehbar. |
 | 5.6 Erinnerungen | Individuell aktivierbare Hinweise für Kochen, Auftauen, Vorrat, Einkauf und Tagebuch | Zustellung bei geschlossener App je unterstützter Plattform prüfen und Einschränkungen anzeigen. |

@@ -26,7 +26,10 @@
  const caption=x=>x.kind==='plan'?get(x.body.recipe)?.body.name||x.body.name:x.body.name;
  const rpc=(op,args={})=>api.rpc(op,{group:group?.id,...args},uid);
  const change=(x,body)=>({kind:x.kind,id:x.id,rev:x.rev,body});
- const write=(changes,base)=>rpc('write',{changes,base});
+ const write=async(changes,base)=>{
+   const reply=await rpc('write',{changes,base});
+   queueSync();return reply;
+ };
  const count=x=>n(x,3);
  const empty=t=>'<p class="muted">'+esc(t)+'</p>';
  function halt(){
@@ -56,7 +59,8 @@
    groups=await rpc('list');
    const nick=input('nick','Dein Anzeigename','','required maxlength="50"');
    view.innerHTML='<h2>Meine Haushalte</h2>'+groups.map(x=>B('group',x.name+(x.admin?' · Admin':''),x.id,'hGroup')).join('')+
-   empty('Du kannst mehreren Haushalten angehören. Alle Mitglieder sehen die gemeinsamen Inhalte und Anzeigenamen. Private Rezepte teilst du einzeln.')+
+   empty('Du kannst mehreren Haushalten angehören. Alle Mitglieder sehen die gemeinsamen Inhalte und Anzeigenamen. Für einen Haushalt kannst du den automatischen Abgleich aktivieren.')+
+   (active()?B('stopSync','Abgleich mit „'+active().name+'“ beenden'):'')+
    form('join','<h3>Einladung annehmen</h3>'+input('code','Einmalcode oder Link',pending,'required maxlength="500" autocomplete="off"')+nick,'Beitreten')+
    form('create','<h3>Neuer Haushalt</h3>'+input('title','Haushaltsname','','required maxlength="60"')+nick,'Haushalt erstellen');
    dlg.scrollTop=0;
@@ -90,7 +94,7 @@
      if(epoch!==generation||!group)return;
      if(!next.same){
        if(!next.inviteUntil)invite='';
-       if(!busy&&!editing&&rev===group.rev){group=next;draw()}else again=true;
+       if(!busy&&!editing&&rev===group.rev){group=next;draw();queueSync()}else again=true;
      }
      watch();
    }catch(e){if(epoch===generation)error(e)}
@@ -101,7 +105,7 @@
  document.addEventListener('visibilitychange',poll);
  window.addEventListener('storage',e=>{if(dlg.open&&e.key===M.KEY+'-session'&&(!e.newValue||JSON.parse(e.newValue).user.id!==uid))leaveUI()});
  async function reload(){
-   group=await rpc('read');if(!group.inviteUntil)invite='';editing=false;draw();
+   group=await rpc('read');if(!group.inviteUntil)invite='';editing=false;draw();if(group.id===active()?.group)queueSync();
  }
  const shared=()=>group.settings?.foods||{};
  const manager=()=>group.admin||group.level==='admin';
@@ -135,11 +139,91 @@
  function personFields(b){
    return '<details '+(b.split?'open':'')+'><summary>Portionen aufteilen</summary>'+empty('Wenn ausgefüllt, ersetzt die Summe die Gesamtmenge.')+group.members.map(m=>numberField('member_'+m.id,m.name,b.split?.[m.id]??'')).join('')+'</details>';
  }
+ let syncing=false,syncMessage='',issues=[],syncTimer;
+ const active=()=>s.houseLink?.owner===api.user()&&s.houseLink;
+ function allowed(){
+   try{return active()&&localStorage.getItem(M.KEY+'-house-consent')===active().token}catch{return false}
+ }
+ function conflictLabel(b){
+   if(!b)return 'Eintrag entfernen';
+   if(b.ingredients)return b.name+' · '+b.portions+' Port. · '+b.ingredients.map(i=>i.qty+' '+i.unit+' '+i.name).join(', ')+' · '+b.steps.join(' · ')+' '+b.extra;
+   if(b.week)return 'Woche '+b.week+' · '+M.DAYS[b.day]+' · '+(get(b.recipe)?.body.name||'Gericht')+' · '+b.qty+' Port.';
+   return b.name+' · '+(b.qty??'nach Bedarf')+' '+(b.unit??'Port.')+' '+(b.date||(b.done?'erledigt':'offen'));
+ }
+ function syncPanel(){
+   const link=active();
+   if(link&&link.group!==group.id)return empty('Abgleich mit „'+link.name+'“. Zum Wechsel zuerst dort trennen.');
+   const on=allowed();
+   if(!on)return (group.level==='read'?'':B('startSync',link?'Abgleich auf diesem Gerät aktivieren':'Automatisch synchronisieren'))+
+     (link?B('stopSync','Verbindung trennen'):'');
+   return card('Automatischer Abgleich','<p class="muted" id="syncStatus">'+esc(syncMessage||'Privat ↔ '+group.name)+'</p>'+
+     issues.map(({a,b},i)=>card('Beide Stände prüfen',B('pickPrivate','Privat verwenden · '+conflictLabel(a),i)+
+       B('pickHouse','Haushalt verwenden · '+conflictLabel(b),i))).join('')+
+     B('checkSync','Jetzt abgleichen')+B('stopSync','Verbindung trennen'));
+ }
+ async function toggleSync(start){
+   if(syncing)throw Error('Abgleich läuft noch.');
+   const before=s.houseLink;
+   if(start){
+     if(group.level==='read'||before&&(before.owner!==uid||before.group!==group.id))throw Error('Bitte zuerst die bestehende Verbindung im zugehörigen Konto trennen.');
+     if(!confirm('Vorräte, Einkaufsartikel und Wochenlisten, Wochenpläne, eigene und verwendete Rezepte ab jetzt einschließlich vorhandener Einträge mit „'+group.name+'“ in beide Richtungen abgleichen? Alle Mitglieder sehen diese Inhalte und können sie je nach Rolle ändern. Entnahmen und Löschungen gelten für beide Seiten. Gleicher Name, Datum und Menge gelten beim ersten Abgleich als derselbe Bestand. Notizen bleiben privat.'))return;
+     s.houseLink=before||{owner:uid,group:group.id,name:group.name,links:[],token:M.uid('sync')};
+     try{localStorage.setItem(M.KEY+'-house-consent',s.houseLink.token)}catch(e){s.houseLink=before;throw e}
+   }else{
+     if(!active())return;
+     if(!confirm('Abgleich beenden? Beide Bestände bleiben erhalten und werden künftig getrennt geführt.'))return;
+     delete s.houseLink;
+   }
+   if(!persist()){s.houseLink=before;if(start)localStorage.removeItem(M.KEY+'-house-consent');return}
+   issues=[];syncMessage='Warte auf Kontoabgleich …';
+   if(start)api.checkCloud();else localStorage.removeItem(M.KEY+'-house-consent');
+   if(group)draw();else await home();render();
+ }
+ function queueSync(){
+   clearTimeout(syncTimer);
+   if(allowed())syncTimer=setTimeout(()=>syncHousehold(),150);
+ }
+ async function syncHousehold(choice){
+   if(syncing||!allowed()||document.hidden||editing||modal||document.activeElement?.matches('input,textarea,select')||!storageOK)return;
+   if(!api.ready()){syncMessage='Warte auf Kontoabgleich. Bitte Konto & Cloud prüfen.';api.checkCloud();if(group&&!editing)draw();return}
+   const state=s,link=active(),snapshot=JSON.stringify(s);
+   const current=()=>state===s&&allowed()&&link===active()&&api.ready()&&snapshot===JSON.stringify(s)&&!editing&&!modal;
+   syncing=true;
+   try{
+     const call=(op,args={})=>api.rpc(op,{group:link.group,...args},link.owner);
+     const target=await call('read');
+     if(!current())return;
+     const result=await HouseSync.plan(state,target,choice);
+     if(!current())return;
+     const next=result.next;
+     if(result.changes.length){
+       await call('write',{changes:result.changes,base:target.rev});
+       if(!current()){api.checkCloud();return}
+     }
+     issues=result.conflicts;
+     syncMessage=issues.length?'Abweichungen bitte einzeln entscheiden.':result.changes.some(c=>!c.id)?'Einträge übertragen · Abgleich läuft …':'Abgeglichen · '+new Date().toLocaleTimeString('de-DE');
+     if(!HouseSync.same(next,state)){
+       M.save(next);s=next;
+       if(!document.activeElement?.matches('input,textarea,select'))render();
+     }
+     const status=document.querySelector('#privateHouseStatus');
+     if(status)status.textContent='Mit „'+link.name+'“ verbunden · '+syncMessage;
+     if(group?.id===link.group&&!editing&&!busy){
+       if(result.changes.length)await reload();
+       else if(group.rev!==target.rev||issues.length||view.querySelector('[data-h=pickHouse]')){group=target;draw()}else{const t=el('syncStatus');if(t)t.textContent=syncMessage}
+     }
+   }catch(e){
+     syncMessage='Abgleich ausstehend · '+(navigator.onLine?e.message:'Offline');
+     if(group?.id===link.group&&!editing)draw();
+   }finally{syncing=false}
+ }
+ window.addEventListener('meal-cloud-ready',queueSync);
+ window.houseLinkInfo=()=>allowed()?'<p class="muted" id="privateHouseStatus">'+esc('Mit „'+active().name+'“ verbunden · '+(!navigator.onLine?'Offline':syncMessage||'Abgleich ausstehend'))+'</p>':'';
  function draw(){
    editing=false;
    nav.innerHTML='<div class="row between">'+B('list',group.name+' ▾','','hName')+B('reload','Aktualisieren','','ghost small')+'</div><div class="hTabs">'+Object.entries(categories).map(([k,v])=>B('tab',v,k,section===k?'primary':'ghost')).join('')+'</div>';
    const renderers={shopping,plan,recipe:recipes,stock,people,foods:pantry,log:historyView,analytics:houseAnalytics};
-   view.innerHTML=renderers[section]();
+   view.innerHTML=(['people','stock','shopping','plan','recipe'].includes(section)?syncPanel():'')+renderers[section]();
    if(group.level==='read'){
      view.insertAdjacentHTML('afterbegin',empty('Nur Leserechte'));
      view.querySelectorAll('[data-h]').forEach(t=>{if(['edit','take','tick'].includes(t.dataset.h))t.disabled=true;else if(['new','drop','clean','share','cart'].includes(t.dataset.h))t.hidden=true});
@@ -161,16 +245,24 @@
     B('edit',(b.done?'Erledigt · ':'')+caption(x)+' · '+count(b.qty)+' '+b.unit+(b.date?' · '+b.date:''),x.id,'hText')+
     (x.kind==='stock'?B('take','−1',x.id):'')+B('drop','×',x.id,'ghost')+'</div>';
  }
+ function weekLists(){
+   return [...all('plan'),...all('recipe')].filter(r=>r.body.weekList?.length||r.body.customList?.length).map(row=>{
+     const items=row.kind==='recipe'?row.body.customList:row.body.weekList;
+     return '<details class="card"><summary>'+esc((row.kind==='recipe'?'Eigene Liste':'Woche '+row.body.week)+' · '+items.filter(i=>!i.done).length+' offen')+'</summary>'+
+       items.map((i,j)=>'<div class="hLine">'+(group.level==='read'?(i.done?'✓':'○'):B('weekTick',i.done?'✓':'○',row.id+':'+j,i.done?'primary':'ghost'))+
+       '<span>'+esc(i.name+' · '+(i.qty==null?'nach Bedarf':count(i.qty)+' '+i.unit))+'</span></div>').join('')+'</details>';
+   }).join('');
+ }
  function shopping(){
    const list=all('shopping'),done=list.filter(x=>x.body.done);
    return spending()+'<h2>Einkauf · '+(list.length-done.length)+' offen</h2>'+B('new','+ Artikel','shopping','primary')+B('copy','Offene kopieren')+
      (list.length?list.sort((a,b)=>Number(a.body.done)-Number(b.body.done)).map(line).join(''):empty('Füge einen Artikel hinzu oder übernimm Zutaten aus dem Wochenplan.'))+
-     (done.length?B('clean','Erledigte entfernen'):'');
+     (done.length?B('clean','Erledigte entfernen'):'')+weekLists();
  }
  function privateStock(){
    const names=new Map(s.recipes.map(r=>[r.id,r.name]));
    return s.stock.filter(x=>x.qty>0).map(x=>({
-     id:x.id,name:names.get(x.recipeId)?.trim(),qty:x.qty,date:x.date
+     id:x.id,name:x.houseName||names.get(x.recipeId)?.trim(),qty:x.qty,date:x.date
    }));
  }
  async function previewStock(){
@@ -221,7 +313,7 @@
  }
  function stock(){
    const list=all('stock').sort((a,b)=>String(a.body.date).localeCompare(String(b.body.date)));
-   return '<h2>Gefrierschrank</h2>'+B('new','+ Vorrat','stock','primary')+(group.level==='read'?'':B('importStock','Aus Privat übernehmen'))+(list.length?list.map(line).join(''):empty('Noch keine Portionen eingefroren.'));
+   return '<h2>Gefrierschrank</h2>'+B('new','+ Vorrat','stock','primary')+(group.level==='read'||allowed()?'':B('importStock','Aus Privat übernehmen'))+(list.length?list.map(line).join(''):empty('Noch keine Portionen eingefroren.'));
  }
  const plans=()=>all('plan').filter(x=>x.body.week===week);
  function plan(){
@@ -229,7 +321,7 @@
    return '<div class="hTabs">'+weeks.map(w=>B('week','Woche '+w,w,week===w?'primary':'ghost')).join('')+B('addWeek','+ Woche')+'</div>'+
     (all('recipe').length?B('new','+ Gericht','plan','primary'):B('tab','Zuerst ein Rezept teilen','recipe','primary'))+
     (plans().length?B('cart','Zutaten zum Einkauf'):'')+
-    M.DAYS.map((day,i)=>card(day,plans().filter(x=>x.body.day===i).map(x=>'<div class="hLine">'+B('edit',caption(x)+' · '+count(x.body.qty)+' Port.'+(x.body.split?' · '+group.members.filter(m=>x.body.split[m.id]).map(m=>m.name+' '+count(x.body.split[m.id])).join(', '):''),x.id,'hText')+B('detail','Rezept',x.body.recipe)+B('drop','×',x.id)+'</div>').join('')||empty('Frei'))).join('');
+    M.DAYS.map((day,i)=>card(day,plans().filter(x=>x.body.day===i).map(x=>'<div class="hLine">'+B('edit',caption(x)+' · '+count(x.body.qty)+' Port.'+(x.body.frozen?' · aus Vorrat':x.body.batch?' · Kochmenge '+count(x.body.batch):'')+(x.body.split?' · '+group.members.filter(m=>x.body.split[m.id]).map(m=>m.name+' '+count(x.body.split[m.id])).join(', '):''),x.id,'hText')+B('detail','Rezept',x.body.recipe)+B('drop','×',x.id)+'</div>').join('')||empty('Frei'))).join('');
  }
  function recipes(){
    return '<h2>Gemeinsame Rezepte</h2>'+B('share','Aus Privat teilen','','primary')+B('new','+ Rezept','recipe')+
@@ -245,7 +337,7 @@
     area('ingredients','Je Zeile Menge | Einheit | Zutat',(b.ingredients||[]).map(x=>[x.qty,x.unit,x.name].join(' | ')).join('\n'))+
     empty('Beispiel 250 | g | Skyr')+area('steps','Ein Schritt pro Zeile',(b.steps||[]).join('\n'))+
     '<label>Weitere Zutaten und Gewürze<textarea name="extra" maxlength="4000">'+esc(b.extra||'')+'</textarea></label>'+
-    empty('Mitglieder mit Schreibrechten können diese Kopie bearbeiten. Das private Original bleibt unverändert.'),'Gemeinsam speichern',id));
+    empty('Mitglieder mit Schreibrechten können das Rezept bearbeiten. Bei aktivem Abgleich werden Änderungen übernommen.'),'Gemeinsam speichern',id));
  }
  function edit(kind,x){
    const b=x?.body||{};
@@ -337,10 +429,29 @@
      body={name:v.name.trim(),qty:Number(v.qty),unit:v.unit?.trim()||'Port.',done:x?.body.done||false,date:v.date||''};
      if(action==='stock'&&x?.body.importRef)body.importRef=x.body.importRef;
    }else return;
+   if(x?.body.syncRef)body.syncRef=x.body.syncRef;
+   if(action==='recipe'&&x){
+     if(x.body.customList)body.customList=x.body.customList;
+     if(x.body.customPortions)body.customPortions=x.body.customPortions;
+   }
+   if(action==='plan'&&x){if(x.body.weekList)body.weekList=x.body.weekList;body.batch=x.body.batch||null;body.frozen=!!x.body.frozen}
    if(!body.name)throw Error('Name fehlt.');
    await write([x?change(x,body):{kind:action,body}]);await reload();
  }
  async function click(action,id){
+   if(action==='weekTick'){
+     const [key,index]=id.split(':'),row=get(key),body=M.clone(row.body);
+     const list=row.kind==='recipe'?body.customList:body.weekList;
+     list[index].done=!list[index].done;
+     await write([change(row,body)],group.rev);return reload();
+   }
+   if(action==='startSync'||action==='stopSync')return toggleSync(action==='startSync');
+   if(action==='checkSync'){await syncHousehold();return reload()}
+   if(action==='pickPrivate'||action==='pickHouse'){
+     const issue=issues[id];
+     if(issue){await syncHousehold({key:issue.key,side:action==='pickPrivate'?'private':'house'});return reload()}
+     return;
+   }
    if(action==='importStock')return previewStock();
    if(action==='stockNew'||action==='stockNone'){
      view.querySelectorAll('[name=batch]').forEach(box=>{box.checked=action==='stockNew'&&box.defaultChecked});
@@ -416,5 +527,6 @@
  function launch(){if(!dlg.open)dlg.showModal();run(home)}
  $('#houseOpen').onclick=launch;
  document.querySelector('#mealCloud')?.addEventListener('close',()=>{if(pending&&api.user())launch()});
+ queueSync();
  if(pending&&!document.querySelector('#mealCloud')?.open)launch();
 })();

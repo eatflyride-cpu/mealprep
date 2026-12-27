@@ -118,7 +118,7 @@
  };
  const meta=()=>{try{return JSON.parse(localStorage.getItem(metaKey)||'null')}catch{return null}};
  const raw=()=>localStorage.getItem(M.KEY);
- let seen=storageOK?raw():null,timer,paused=false;
+ let seen=storageOK?raw():null,timer,paused=false,verified;
  let hashedValue,hashedDigest;
  const hashOf=async value=>{
    if(value===hashedValue&&hashedDigest)return hashedDigest;
@@ -151,6 +151,8 @@
    paused=false;
    if(catalogLoaded)setTimeout(FoodCatalog.recalc,0);
    if(value!==raw()){schedule();return 'Weitere Änderungen ausstehend.'}
+   verified=value;
+   window.dispatchEvent?.(new Event('meal-cloud-ready'));
    return 'Automatisch synchronisiert';
  }
  function status(message){
@@ -172,6 +174,8 @@
    if(raw()!==startValue||editing())return 'Änderungen ausstehend.';
 
    originalSave(next);seen=value;s=next;
+   // An authenticated cloud pull carries the account's existing consent.
+   if(next.houseLink?.owner===session.user.id)localStorage.setItem(M.KEY+'-house-consent',next.houseLink.token);
    if(manual||shopId&&!recipe(shopId)){tab='home';filter='all';shopMode='week';shopId='';close(false)}
    render();
    return mark(value,digest);
@@ -248,6 +252,7 @@
    if(loaded.ok&&seen!==raw())throw Error('Anderer Tab aktiv');
    const before=seen;
    originalSave(value);loaded.ok=true;seen=raw();
+   if(restore)localStorage.removeItem(M.KEY+'-house-consent');
    if(before===seen)return true;
    if(before)MealVersions.store(before);
    if(session&&!paused){status('Lokal gespeichert · Abgleich ausstehend');schedule()}
@@ -270,9 +275,11 @@
  if(storageOK&&!new URLSearchParams(location.search).has('code')&&!location.hash.includes('access_token')&&!location.search.includes('error')&&!location.hash.includes('error')){
    try{session=savedSession();if(session)run(()=>sync())}catch{clear()}
  }
- // Household mode has its own server records and never persists a shared state to M.KEY.
+ // Only reconcile after a successful private cloud comparison.
  window.houseApi={
    user:()=>session?.user?.id,
+   checkCloud:()=>schedule(0),
+   ready:()=>!!session&&!paused&&navigator.onLine&&seen===raw()&&seen===verified&&seen===hashedValue&&meta()?.id===session.user.id&&meta()?.digest===hashedDigest&&savedSession()?.user.id===session.user.id,
    rpc:async(op,args,uid)=>{
      const send=async()=>{
        if(!session||!uid||session.user.id!==uid||savedSession()?.user.id!==uid)throw Error('Anmeldung erforderlich');

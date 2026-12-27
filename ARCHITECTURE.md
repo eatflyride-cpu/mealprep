@@ -1,4 +1,4 @@
-# Mealprep 5.3.2 · Architektur
+# Mealprep 5.3.3 · Architektur
 
 Die Web-App wird statisch über GitHub Pages ausgeliefert. [index.html](index.html) lädt klassische JavaScript-Dateien in festgelegter Reihenfolge. Es gibt keinen Build-Schritt für die Oberfläche. Die Module teilen sich globale Bindungen. Beim Verschieben von Skripten den ersten Aufruf von render und die Initialisierung des Katalogs prüfen.
 
@@ -48,3 +48,9 @@ FoodCatalog.mergeCatalog integriert den geladenen Katalog beim Rendern in die be
 ## 5.3.2 · Vorratsübernahme
 
 [households.js](households.js) vergleicht die Auswahl vor dem Schreiben mit dem privaten Bestand und sendet einen gemeinsamen write-Aufruf mit der Haushaltsrevision als base. Der SHA-256-Wert importRef aus Konto-, Haushalts- und Eintrags-ID bleibt beim Bearbeiten und Entnehmen erhalten. Mit dem Löschen der Kopie entfällt die Zuordnung. Kein neues Datenbankschema und keine Änderung am privaten Backup.
+
+## 5.3.3 · Automatischer Haushaltsabgleich
+
+[cloud.js](cloud.js) signalisiert einen bestätigten privaten Stand. [households.js](households.js) prüft Konto, lokale Freigabe, aktive Bearbeitung und Änderungen während der Anfrage. [household-sync.js](household-sync.js) vergleicht pro Eintrag den privaten Stand, den Haushaltsstand und die letzte gemeinsame Version in houseLink. Der Abgleich verwendet mp_household mit Gruppenrevision und Einzelrevisionen. Pro Aufruf sind bis zu 500 Änderungen möglich. Neue Rezepte erhalten ihre ID vom Server, daher folgt der Wochenplan beim nächsten Abruf. Private Cloud und Haushalt sind getrennte Transaktionen. Referenzen ermöglichen die Zuordnung nach einer verlorenen Antwort.
+
+Die private Sicherung kann houseLink und Vorräte ohne Rezept mit houseName enthalten. Eine manuelle Wiederherstellung setzt die lokale Freigabe zurück. Bei einer authentifizierten Cloud-Übernahme gilt die Freigabe des eigenen Kontos. Wochenlisten stehen in weekList an einem Planeintrag, die eigene Rezeptauswahl in customPortions und customList an den geteilten Rezepten. Der private Abgleich läuft bei sichtbarer App nach Speicherung, bei Wiederverbindung und regelmäßig im Leerlauf.

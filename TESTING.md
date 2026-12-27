@@ -1,4 +1,4 @@
-# Mealprep 5.3.2 · Testplan
+# Mealprep 5.3.3 · Testplan
 
 ## Schnellprüfung
 
@@ -10,6 +10,8 @@ for file in *.js tests/*.cjs; do node --check "$file"; done
 node tests/release49.cjs
 node tests/ui50.cjs
 node tests/stock532.cjs
+node tests/sync533.cjs
+node tests/house-ui533.cjs
 ```
 
 - [release49.cjs](tests/release49.cjs) prüft unter anderem Tagebuch, Archivierung, Rücknahme, Speicherfehler, 50.000 Einträge, Schaltmonat, Cache-Grenzen, Tab-Konflikte und verspätete Sitzungsfehler.
@@ -78,3 +80,9 @@ Offen am Gerät: Nach der Anmeldung unter „Alle Wochen“ und „Global“ suc
 
 - [stock532.cjs](tests/stock532.cjs) simuliert Vorschau, Auswahl, Übernahme, Bearbeitung, Duplikate, Offlinebetrieb, Leserechte und Änderungen am privaten Bestand. Syntax und alle drei Node-Tests bestanden.
 - Mobiltest blockiert, Chromium fehlt und der Download lieferte HTTP 403. Auf dem Gerät noch prüfen, ob eine zweite Person die ausgewählten Portionen sieht und ob ein zwischenzeitlich geänderter Haushaltsstand das Schreiben verhindert.
+
+## 5.3.3
+
+- [sync533.cjs](tests/sync533.cjs) simuliert zwei Mitglieder, alle vier Bereiche, erneut gesendete Änderungen, konkurrierende Vorratsbuchungen, Leserechte, zusätzliche Tagesgerichte und die Übernahme älterer Daten.
+- [house-ui533.cjs](tests/house-ui533.cjs) prüft in einer DOM-Simulation Aktivierung, Folgeabgleiche mit Einkaufsberechnung, stabilen Endstand und Trennen der Verbindung.
+- Der Mobiltest konnte ohne Chromium nicht starten. Noch offen ist der Test mit zwei angemeldeten Geräten. Mit synthetischen Konten je einen Haushalt bestätigen, offline entnehmen, auf dem zweiten Gerät die gleiche Charge ändern, wieder verbinden und die Konfliktauswahl kontrollieren. Danach trennen und prüfen, dass neue Änderungen privat bleiben.

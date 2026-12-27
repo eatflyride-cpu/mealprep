@@ -1,4 +1,4 @@
-# Mealprep 5.3.2 · Funktionsumfang
+# Mealprep 5.3.3 · Funktionsumfang
 
 Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.md) führt offene Punkte. Die tatsächliche Verfügbarkeit der Cloud-Funktionen hängt von der Supabase-Konfiguration ab.
 
@@ -20,6 +20,16 @@ Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.m
 | Daten | Lokale Nutzung, Offline-Cache, Backup-Import und -Export, lokaler Versionsverlauf, optionale Google-Anmeldung, Cloud-Abgleich und Konfliktauswahl |
 
 ## Gemeinsame Haushalte
+
+Über **Haushalte → Haushalt auswählen → Automatisch synchronisieren** lässt sich nach einer Bestätigung ein Haushalt mit dem privaten Konto verbinden. Dafür sind Schreibrechte und ein eingerichteter Cloud-Abgleich erforderlich. Die Verbindung lässt sich in der Haushaltsübersicht trennen. Beide Stände bleiben dabei erhalten.
+
+- Vorräte einschließlich Entnahmen, Einfrierdatum und aufgebrauchter Portionen. Bei gelöschten Haushaltsvorräten bleibt der private Verlauf erhalten.
+- Einkauf einschließlich eigener Artikel, Rezeptauswahl der eigenen Liste und Haken der Wochenlisten. Die Vorschau für ein Einzelrezept, persönliche Preise und Teilvorräte bleiben privat.
+- Wochenplanung mit Gerichten, Einfriermarkierung und Kochmenge. Weitere Gerichte am selben Tag erscheinen privat in einer zusätzlichen Woche. Portionsaufteilungen zwischen Mitgliedern bleiben im Haushalt.
+- Eigene und verwendete Rezepte mit Namen, Basisportionen, Zutaten, Gewürzen und Schritten. Gelöschte Haushaltsrezepte bleiben privat verfügbar. Fotos, Bewertungen, Notizen und Tagebuch werden nicht geteilt.
+- Der Abgleich läuft bei geöffneter App nach erfolgreicher Cloud-Synchronisierung. Bei abweichenden Änderungen lässt sich der gewünschte Stand im Haushalt wählen.
+
+### Manuelle Übernahme ohne automatischen Abgleich
 
 - Unter **Vorrat → Aus Privat übernehmen** können Mitglieder mit Schreibrechten online bis zu 500 private Gefrierschrank-Einträge auf einmal kopieren. Gericht, Portionen und Einfrierdatum werden geteilt. Notizen, Rezepte und Verlauf bleiben privat. Beide Bestände bleiben unabhängig.
 - Bereits übernommene Einträge werden ausgeblendet, solange die Kopie im Haushalt existiert. Gleicher Name und gleiches Datum bei anderen Einträgen erfordern eine bewusste Auswahl.

@@ -1,0 +1,100 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx={console,assert,crypto,TextEncoder,window:{}};
+vm.createContext(ctx);
+for(const file of ['data','model','diary','extras','recipe46','household-sync'])vm.runInContext(fs.readFileSync(file+'.js','utf8'),ctx,{filename:file});
+vm.runInContext(`
+const M=MealModel,X=MealExtras,FoodCatalog={market:items=>items};
+(async()=>{
+ let s=M.initial(),g={id:'g',name:'Test',level:'edit',items:[],rev:1};
+ const row=k=>g.items.find(r=>r.kind===k);
+ const enable=(s,owner)=>s.houseLink={owner,group:g.id,name:g.name,token:'ok',links:[]};
+ enable(s,'user');
+ const rid=s.weeks[0].days[0],r=M.getRecipe(s,rid);
+ r.note='SECRET';
+ s.stock.push({id:'s',recipeId:rid,qty:4,date:'2026-01-01',until:'2026-04-01',note:'SECRET'});
+ s.custom.items.push({id:'i',name:'Honig',unit:'g',qty:100});
+ async function apply(choice){
+   const out=await HouseSync.plan(s,g,choice);
+   assert(!JSON.stringify(out.changes).includes('SECRET'));
+   for(const c of out.changes){
+     if(c.id){
+       const i=g.items.findIndex(r=>r.id===c.id);
+       assert.equal(g.items[i].rev,c.rev);
+       if(c.drop)g.items.splice(i,1);
+       else g.items[i]={...c,rev:c.rev+1};
+     }else g.items.push({...c,id:crypto.randomUUID(),rev:1});
+   }
+   s=M.importBackup(out.next);
+   return out;
+ }
+ await apply();await apply();await apply();
+ assert.equal(row('stock').body.qty,4);
+ assert.equal(row('shopping').body.name,'Honig');
+ assert.equal(g.items.filter(x=>x.kind==='plan').length,s.weeks.flatMap(w=>w.days).filter(Boolean).length);
+ const steady=await apply();
+ assert.equal(steady.changes.length,0);assert.equal(steady.conflicts.length,0);
+ assert.equal(JSON.stringify((await HouseSync.plan(s,g)).next),JSON.stringify(s));
+ row('stock').body.qty=3;
+ row('shopping').body.done=true;
+ row('recipe').body.name='Suppe neu';
+ await apply();
+ assert.equal(s.stock[0].qty,3);assert.equal(s.stock[0].note,'SECRET');
+ assert(s.recipes.some(x=>x.name==='Suppe neu'));
+ assert(s.shopping.custom.checked['honig|g|100']);
+ s.stock[0].qty=2;
+ s.shopping.custom.checked['honig|g|100']=false;
+ await apply();
+ assert.equal(row('stock').body.qty,2);assert(!row('shopping').body.done);
+ s.stock[0].qty=1;row('stock').body.qty=5;
+ const conflict=await apply();
+ assert.equal(conflict.conflicts.length,1);assert.equal(row('stock').body.qty,5);
+ await apply({key:conflict.conflicts[0].key,side:'house'});
+ assert.equal(s.stock[0].qty,5);
+ const fresh={id:'new',kind:'stock',rev:1,body:{name:'Unbekannt',qty:2,date:'2026-02-01'}};
+ g.items.push(fresh);
+ await apply();assert.equal(s.stock[1].houseName,'Unbekannt');
+ g.items=g.items.filter(x=>x.id!=='new');
+ await apply();assert.equal(s.stock[1].qty,0);
+ const first=row('plan');
+ first.body.qty=1.3;
+ g.items.push({...M.clone(first),id:'another'});
+ await apply();
+ assert.equal(s.weeks.flatMap(w=>w.days).filter(Boolean).length,g.items.filter(x=>x.kind==='plan').length);
+ assert.equal((await apply()).changes.length,0);
+ assert.equal(row('plan').body.qty,1.3);
+ const weekly=g.items.find(x=>x.body.weekList?.length);
+ assert(weekly);
+ const weeklyKey=weekly.body.weekList[0].key;
+ const weekId=s.houseLink.plan.find(l=>l.remote===weekly.id).id.split(':')[0];
+ const scope='week|'+s.runs[weekId].id;
+ weekly.body.weekList[0].done=true;await apply();
+ assert.equal(s.shopping[scope].checked[weeklyKey],true);
+ s.shopping[scope].checked[weeklyKey]=false;await apply();
+ assert.equal(g.items.find(r=>r.id===weekly.id).body.weekList[0].done,false);
+ s.custom.recipes[rid]=3;
+ await apply();await apply();
+ assert(g.items.some(x=>x.body.customPortions===3&&x.body.customList.length));
+ // Simulate a lost response after a committed insert.
+
+ s.custom.items.push({id:'extra',name:'Zimt',qty:null,unit:''});
+ const offline=M.clone(s);
+ await apply();s=offline;await apply();
+ assert.equal(g.items.filter(x=>x.body.name==='Zimt').length,1);
+ assert.equal(s.custom.items.find(i=>i.name==='Zimt').qty,null);
+ const existing=g.items.filter(x=>x.kind==='plan').length;
+ const original=s;
+ s=M.initial();s.weeks=[];s.runs={};s.recipes=[];enable(s,'second');
+ await apply();await apply();
+ assert.equal(s.stock[0].qty,5);assert.equal(s.custom.items[0].name,'Honig');
+ assert(s.weeks.length);assert(s.recipes.length);
+ assert(Object.values(s.custom.recipes).includes(3));
+ assert.equal(g.items.filter(x=>x.kind==='plan').length,existing);
+ assert.equal((await apply()).changes.length,0);
+ s.stock[0].qty=0;await apply();
+ assert(!row('stock'));
+ s=original;await apply();assert.equal(s.stock[0].qty,0);
+ await assert.rejects(HouseSync.plan(s,{...g,level:'read'}));
+ await assert.rejects(HouseSync.plan(s,{...g,id:'other'}));
+ console.log('PASS 5.3.3 two members, four areas, convergence, conflict, privacy, deletion, permissions');
+})()`,ctx).catch(e=>{console.error(e.message.slice(0,350),e.stack.split('\n').slice(-5));process.exitCode=1});
