@@ -1,14 +1,15 @@
-# Mealprep 5.3.1 · Testplan
+# Mealprep 5.3.2 · Testplan
 
 ## Schnellprüfung
 
-Im Repository-Stamm mit Node.js 24 getestet. Die beiden Testskripte benötigen keine zusätzlichen npm-Pakete.
+Im Repository-Stamm mit Node.js 24 getestet. Die Testskripte benötigen keine zusätzlichen npm-Pakete.
 
 ```sh
 set -e
 for file in *.js tests/*.cjs; do node --check "$file"; done
 node tests/release49.cjs
 node tests/ui50.cjs
+node tests/stock532.cjs
 ```
 
 - [release49.cjs](tests/release49.cjs) prüft unter anderem Tagebuch, Archivierung, Rücknahme, Speicherfehler, 50.000 Einträge, Schaltmonat, Cache-Grenzen, Tab-Konflikte und verspätete Sitzungsfehler.
@@ -72,3 +73,8 @@ Noch am Gerät testen:
 Die Node-Simulation prüft mehrfachen Katalogabruf, neue globale Rezepte, Herkunftsfilter, Notizen, Sterne, Favoriten, Einkaufsberechnung, Varianten, Backup und ID-Kollisionen. Optional eine einzelne Katalog-Rezeptdatei als MEALPREP_SAMPLE an tests/ui50.cjs übergeben.
 
 Offen am Gerät: Nach der Anmeldung unter „Alle Wochen“ und „Global“ suchen, eine Woche planen und offline erneut öffnen. Auf einem zweiten Gerät Notizen, Varianten und Anzahl der Treffer nach dem Abgleich prüfen.
+
+## 5.3.2
+
+- [stock532.cjs](tests/stock532.cjs) simuliert Vorschau, Auswahl, Übernahme, Bearbeitung, Duplikate, Offlinebetrieb, Leserechte und Änderungen am privaten Bestand. Syntax und alle drei Node-Tests bestanden.
+- Mobiltest blockiert, Chromium fehlt und der Download lieferte HTTP 403. Auf dem Gerät noch prüfen, ob eine zweite Person die ausgewählten Portionen sieht und ob ein zwischenzeitlich geänderter Haushaltsstand das Schreiben verhindert.

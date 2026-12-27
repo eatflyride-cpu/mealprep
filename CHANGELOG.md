@@ -2,6 +2,10 @@
 
 Aus der Git-Historie rekonstruierte Meilensteine. Die Einträge beschreiben Repository-Stände. Angaben zur Live-Auslieferung sind separat zu prüfen.
 
+## 5.3.2
+
+- Private Vorräte gesammelt mit Vorschau, Einzelauswahl und Prüfung auf vorhandene Einträge in den Haushalt kopieren.
+
 ## 5.3.1
 
 - Globale Rezepte im Rezeptbuch und in der Planung, Filter nach Herkunft und Favoriten sowie persönliche Varianten.

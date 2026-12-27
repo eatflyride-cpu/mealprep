@@ -1,4 +1,4 @@
-# Mealprep 5.3.1 · Architektur
+# Mealprep 5.3.2 · Architektur
 
 Die Web-App wird statisch über GitHub Pages ausgeliefert. [index.html](index.html) lädt klassische JavaScript-Dateien in festgelegter Reihenfolge. Es gibt keinen Build-Schritt für die Oberfläche. Die Module teilen sich globale Bindungen. Beim Verschieben von Skripten den ersten Aufruf von render und die Initialisierung des Katalogs prüfen.
 
@@ -44,3 +44,7 @@ Die [Migration](supabase/migrations/20261219185556_mealprep_fractional_portions_
 ## 5.3.1 · Katalogabgleich
 
 FoodCatalog.mergeCatalog integriert den geladenen Katalog beim Rendern in die bestehende Rezeptliste. Die App speichert diese Liste beim nächsten regulären Speichern mit dem optionalen Feld catalog531. Die lokale ID bleibt für Referenzen erhalten. Bei einer belegten ID mit abweichendem privatem Inhalt erhält der globale Eintrag eine neue lokale ID. Der Erstabgleich erkennt übereinstimmende Titel, Portionszahlen, Zutatenmengen und Schritte. Die Verknüpfung übernimmt persönliche Sterne, Fotos, Tags und Notizen. Varianten erhalten eine eigene ID ohne Verknüpfung. Aus dem Katalog entfernte Einträge bleiben als lokale Rezepte erhalten. Das Limit von 3000 Rezepten bleibt bestehen.
+
+## 5.3.2 · Vorratsübernahme
+
+[households.js](households.js) vergleicht die Auswahl vor dem Schreiben mit dem privaten Bestand und sendet einen gemeinsamen write-Aufruf mit der Haushaltsrevision als base. Der SHA-256-Wert importRef aus Konto-, Haushalts- und Eintrags-ID bleibt beim Bearbeiten und Entnehmen erhalten. Mit dem Löschen der Kopie entfällt die Zuordnung. Kein neues Datenbankschema und keine Änderung am privaten Backup.

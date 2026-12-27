@@ -167,9 +167,61 @@
      (list.length?list.sort((a,b)=>Number(a.body.done)-Number(b.body.done)).map(line).join(''):empty('Füge einen Artikel hinzu oder übernimm Zutaten aus dem Wochenplan.'))+
      (done.length?B('clean','Erledigte entfernen'):'');
  }
+ function privateStock(){
+   const names=new Map(s.recipes.map(r=>[r.id,r.name]));
+   return s.stock.filter(x=>x.qty>0).map(x=>({
+     id:x.id,name:names.get(x.recipeId)?.trim(),qty:x.qty,date:x.date
+   }));
+ }
+ async function previewStock(){
+   if(!group||group.level==='read')throw Error('Keine Schreibrechte.');
+   const target=group,source=privateStock(),rows=[],seen=new Set();
+   const existing=all('stock').map(x=>x.body);
+   const refs=new Set(existing.map(b=>b.importRef));
+   const key=b=>JSON.stringify([b.name.trim().toLowerCase(),b.date]);
+   const matches=new Set(existing.map(key));
+   for(const item of source){
+     if(!item.name||seen.has(item.id))continue;
+     seen.add(item.id);
+     const bytes=new TextEncoder().encode(JSON.stringify([uid,target.id,item.id]));
+     const hash=await crypto.subtle.digest('SHA-256',bytes);
+     const importRef=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+     if(refs.has(importRef))continue;
+     const {name,qty,date}=item;
+     rows.push({item,similar:matches.has(key(item)),body:{name,qty,date,unit:'Port.',importRef}});
+   }
+   if(group!==target)return;
+   const title='Vorräte für „'+target.name+'“';
+   if(!rows.length)return editor(title,empty(source.length?'Keine weiteren Vorräte zum Übernehmen.':'Dein privater Gefrierschrank ist leer.'));
+   let selected=0;
+   const list=rows.map(({body:b,similar},i)=>
+     '<label class="row"><input type="checkbox" name="batch" value="'+i+'"'+(!similar&&selected++<500?' checked':'')+'><span>'+
+     esc(b.name+' · '+b.qty+' Port. · '+b.date)+(similar?'<br><strong>Gleiches Gericht und Datum bereits vorhanden</strong>':'')+'</span></label>').join('');
+   editor(title,form('stockImport',empty('Du teilst Gericht, Portionen und Einfrierdatum. Private Einträge bleiben unverändert. Die Bestände werden getrennt geführt.')+
+     (rows.length>500?empty('Bis zu 500 Einträge pro Übernahme.'):'')+
+     '<div class="row">'+B('stockNew','Neue auswählen')+B('stockNone','Auswahl leeren')+'</div>'+list,'Auswahl übernehmen'));
+   view.querySelector('form').preview={target,rows};
+ }
+ async function importStock(f,data){
+   const {target,rows}=f.preview;
+   if(!group||group!==target||group.level==='read'||api.user()!==uid)throw Error('Bitte Haushalt erneut öffnen.');
+   if(!navigator.onLine)throw Error('Zum Übernehmen bitte online gehen.');
+   const current=new Map(privateStock().map(x=>[x.id,x]));
+   const changes=[...new Set(data.getAll('batch'))].map(i=>{
+     const {item,body}=rows[i];
+     if(JSON.stringify(current.get(item.id))!==JSON.stringify(item))throw Error('Privater Vorrat geändert. Bitte Vorschau neu öffnen.');
+     return {kind:'stock',body};
+   });
+   if(!changes.length||changes.length>500)throw Error('Bitte 1 bis 500 Einträge wählen.');
+   await write(changes,target.rev);
+   if(group!==target)return;
+   await reload();
+   msg.textContent=changes.length===1?'1 Eintrag übernommen.':changes.length+' Einträge übernommen.';
+   dlg.scrollTop=0;
+ }
  function stock(){
    const list=all('stock').sort((a,b)=>String(a.body.date).localeCompare(String(b.body.date)));
-   return '<h2>Gefrierschrank</h2>'+B('new','+ Vorrat','stock','primary')+(list.length?list.map(line).join(''):empty('Noch keine Portionen eingefroren.'));
+   return '<h2>Gefrierschrank</h2>'+B('new','+ Vorrat','stock','primary')+(group.level==='read'?'':B('importStock','Aus Privat übernehmen'))+(list.length?list.map(line).join(''):empty('Noch keine Portionen eingefroren.'));
  }
  const plans=()=>all('plan').filter(x=>x.body.week===week);
  function plan(){
@@ -231,6 +283,7 @@
  let cartItems=[];
  async function submit(f){
    const data=new FormData(f),v=Object.fromEntries(data),action=f.dataset.task,id=f.dataset.id,x=id?get(id):null;
+   if(action==='stockImport')return importStock(f,data);
    if(action==='analyticsEvent'){
      const type=v.type,date=v.date,amount=Number(v.amount),r=all('recipe').find(x=>x.id===v.recipe),member=group.members.find(x=>x.id===v.member);
      if(!MealAnalytics.date(date)||!Number.isFinite(amount)||amount<0||amount>1000000||!['purchase','cook','meal'].includes(type)||type!=='purchase'&&(!r||amount<0.01||amount>100000)||type==='meal'&&!member)throw Error('Ereignis prüfen');
@@ -282,11 +335,17 @@
      if(!(body.qty>=0.01&&body.qty<=100000)||Object.values(split).some(q=>q<0.01))throw Error('Portionen zwischen 0,01 und 100.000 eingeben.');
    }else if(action==='shopping'||action==='stock'){
      body={name:v.name.trim(),qty:Number(v.qty),unit:v.unit?.trim()||'Port.',done:x?.body.done||false,date:v.date||''};
+     if(action==='stock'&&x?.body.importRef)body.importRef=x.body.importRef;
    }else return;
    if(!body.name)throw Error('Name fehlt.');
    await write([x?change(x,body):{kind:action,body}]);await reload();
  }
  async function click(action,id){
+   if(action==='importStock')return previewStock();
+   if(action==='stockNew'||action==='stockNone'){
+     view.querySelectorAll('[name=batch]').forEach(box=>{box.checked=action==='stockNew'&&box.defaultChecked});
+     return;
+   }
    if(action==='diaryImport'){if(diaryFromHousehold(group,get(id),uid))leaveUI();return}
    if(action==='analyticsPeriod'){housePeriod=id;draw();return}
    if(action==='analyticsDelete'){const x=get(id);if(x?.kind==='analytics'&&confirm('Diesen Statistik-Eintrag entfernen?')){await write([{kind:x.kind,id:x.id,rev:x.rev,drop:true}]);return reload()}return;}

@@ -1,4 +1,4 @@
-# Mealprep 5.3.1 · Funktionsumfang
+# Mealprep 5.3.2 · Funktionsumfang
 
 Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.md) führt offene Punkte. Die tatsächliche Verfügbarkeit der Cloud-Funktionen hängt von der Supabase-Konfiguration ab.
 
@@ -20,6 +20,9 @@ Diese Übersicht beschreibt den Code von Version 5.1. Der [Ausbauplan](ROADMAP.m
 | Daten | Lokale Nutzung, Offline-Cache, Backup-Import und -Export, lokaler Versionsverlauf, optionale Google-Anmeldung, Cloud-Abgleich und Konfliktauswahl |
 
 ## Gemeinsame Haushalte
+
+- Unter **Vorrat → Aus Privat übernehmen** können Mitglieder mit Schreibrechten online bis zu 500 private Gefrierschrank-Einträge auf einmal kopieren. Gericht, Portionen und Einfrierdatum werden geteilt. Notizen, Rezepte und Verlauf bleiben privat. Beide Bestände bleiben unabhängig.
+- Bereits übernommene Einträge werden ausgeblendet, solange die Kopie im Haushalt existiert. Gleicher Name und gleiches Datum bei anderen Einträgen erfordern eine bewusste Auswahl.
 
 - Mehrere Haushalte, Einladungen, Mitgliedsrollen, Berechtigungen und Aktivitätsverlauf.
 - Geteilte Rezepte, Wochenpläne, Portionsaufteilung, Übernahme der Zutaten in den Einkauf, gemeinsame Liste und Gefrierschrank.
